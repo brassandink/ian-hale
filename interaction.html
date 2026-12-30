@@ -1,0 +1,31 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>헤일 탐정 사무소 · 대화창 미리보기</title>
+<link rel="stylesheet" href="./css/game.css?v=09">
+<style>header button[aria-pressed=true]{background:#e5c68b;color:#231a14}header a{color:#ecd29c}header nav button{padding:5px 8px}</style>
+<body data-tone="green"><div id="art" style="background-image:url(assets/images/office.webp)"></div><div id="veil"></div>
+<main id="app"><header><div>미리보기<br><a href="./?v=09">게임으로</a></div>
+<nav><button data-color="green" aria-pressed="true">초록</button><button data-color="navy" aria-pressed="false">남색</button><button onclick="cycle()">다른 장면</button></nav></header>
+<section class="bottom"></section></main>
+<script src="./js/glow.js?v=06"></script><script src="./js/story.js"></script>
+<script>
+for(const button of document.querySelectorAll('[data-color]')){
+ button.onclick=()=>{
+  document.body.dataset.tone=button.dataset.color
+  for(const b of document.querySelectorAll('[data-color]')) b.setAttribute('aria-pressed',b===button)
+ }
+}
+let index=0
+function cycle(){index=(index+1)%4;show()}
+function show(){
+ const ids=[[179],[231],[160,162],[118,119,120]][index]
+ const action=['서류를 정리한다','수첩을 닫는다'][index]
+ const controls=action?'<button class="story-action" onclick="cycle()">'+action+'</button>':index===2?
+ '<div class="opts"><button onclick="cycle()">…저 밑에요?</button><button onclick="cycle()">제가 도와드릴게요.</button><button onclick="cycle()">생각보다 일거리가 많네요.</button></div>':''
+ document.querySelector('.bottom').innerHTML=controls+'<div class="box '+(index===3?'talk" role="button" tabindex="0" onclick="cycle()':'')+'">'+
+ (index===1?'':'<span class="name">이안 헤일</span>')+'<div id="words" style="white-space:pre-line"></div>'+
+ (index===3?'<span class="next">다음　▾</span>':'')+'</div>'
+ document.getElementById('words').textContent=ids.map(i=>lines[i].replace(/^(?:\*\*.*?\*\*　|> )/,'')).join('\n')
+}
+show()
+</script></body></html>

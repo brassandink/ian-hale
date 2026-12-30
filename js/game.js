@@ -68,7 +68,7 @@ D[238]={text:'포장지를 벗긴 흰 머그잔이다. 안에 들어 있던 사�
 function start(){modal.close();home=false;g=fresh();store();render()}
 function submitApp(ev){ev.preventDefault();let f=new FormData(ev.target);if(!f.get('first').trim()||!f.get('last').trim()){ev.target.querySelector('small').textContent='성과 이름을 입력해 주세요.';return}
 g.first=f.get('first').trim();g.last=f.get('last').trim();g.gender=f.get('gender');fx();go(26)}
-function title(){app.innerHTML='<section class="title"><div class=crest>H</div><div class="rule en">LONDON · 2027</div><h1>헤일 탐정 사무소</h1><div class=en style="margin:8px 0 37px">HALE DETECTIVE AGENCY</div>'+(g?btn('이어하기','home=false;render()'):'')+btn('새 이야기',g?'restart()':'start()')+btn('환경 설정','settings()')+'<small>첫 출근　·　체험판  0.8</small>'+(canSave?'':'<small>현재 환경에서는 진행 기록을 저장할 수 없어요.</small>')+'</section>'}
+function title(){app.innerHTML='<section class="title"><div class=crest>H</div><div class="rule en">LONDON · 2027</div><h1>헤일 탐정 사무소</h1><div class=en style="margin:8px 0 37px">HALE DETECTIVE AGENCY</div>'+(g?btn('이어하기','home=false;render()'):'')+btn('새 이야기',g?'restart()':'start()')+btn('환경 설정','settings()')+'<small>첫 출근　·　체험판  0.9</small>'+(canSave?'':'<small>현재 환경에서는 진행 기록을 저장할 수 없어요.</small>')+'</section>'}
 function goal(n){return n<26?'채용 지원서':n<55?'합격 통지':n<87?'2월 8일 월요일 · 런던':n<181?'오전 9시 50분 · 첫 출근':n<203?'책상 위의 서류 정리':n<287?'수첩과 머그잔 확인':n<391?'사무소 둘러보기':n<442?'첫 번째 업무':n<486?'의뢰 내용 확인':n<522?'가족사진 조사':'첫 조사 완료'}
 function render(){
  drag=null;
@@ -93,12 +93,22 @@ function render(){
  else{
  let d=D[n],who=d.face||(/이안\*\*/.test(lines[n])?'이안 헤일':'');
  let extra=[211,237,261,271].includes(n)?'<div class=avatar><svg viewBox="0 0 180 140">'+drawings[[211,237,261,271].indexOf(n)]+'</svg></div>':n===77?'<div class=plaque><b>2A</b><br>HALE DETECTIVE AGENCY</div>':n===217?'<div class=panel>증거　인물　진술　장소　<span class=gold>메모</span></div>':n===223?'<div class=paper>✎　개인 메모<hr>　　　　　　　　　</div>':n===243?'<div class=plaque><svg width="101" height="27" viewBox="0 0 110 28"><circle cx="15" cy="14" r="11" stroke="#48321b" stroke-width="5" fill="none"/><path d="M26 14H96m-5 0v12m-13-12v8" stroke="#48321b" stroke-width="6"/></svg>　2A</div>':n===293||n>=319&&n<=323?'<div style="font:84px Georgia;border-radius:50%;color:#efe4cb;display:inline-block;background:#302019;border:5px double #bd9b66;padding:10px">◷</div>':'';
- body=(extra?shell(extra):'')+'<section class=bottom style="'+(extra?'padding-top:20px':'')+'">'+(d.choices?'<div class=opts>'+d.choices.map(([t,i])=>jump(t,i)).join('')+'</div>':'')+'<div class="box '+(d.choices?'':'talk')+'" '+(d.choices?'':'role=button tabindex=0 onclick="go('+d.to+')"')+'>'+(who?'<span class=name>'+who+'</span>':'')+'<div id=words style="white-space:pre-line"></div>'+(d.choices?'':'<span class=next>'+(d.label||'다음')+'　▾</span>')+'</div></section>'
+ const action=!d.choices&&d.label;
+ const controls=d.choices?'<div class=opts>'+d.choices.map(([t,i])=>jump(t,i)).join('')+'</div>':
+  action?jump(d.label,d.to,'story-action'):'';
+ const advance=action?'onclick="if(skip)skip()"':d.choices?'':'role=button tabindex=0 onclick="go('+d.to+')"';
+ body=(extra?shell(extra):'')+'<section class=bottom>'+controls+
+  '<div class="box '+(d.choices||action?'':'talk')+'" '+advance+'>'+
+  (who?'<span class=name>'+who+'</span>':'')+'<div id=words style="white-space:pre-line"></div>'+
+  (d.choices||action?'':'<span class=next>다음　▾</span>')+'</div></section>'
  }
  app.innerHTML=hd+body;
  if(n===444) $('.bottom').classList.add('enter-case');
  let words=$('#words');if(words){let t=D[n].text.replace(/^> /,'');words.textContent=t;
- if(!fast&&!D[n].choices){words.textContent='';let i=0;skip=()=>{clearInterval(typing);words.textContent=t;skip=null};typing=setInterval(()=>{words.textContent=t.slice(0,++i);if(i>=t.length)skip()},25)}}
+ if(!fast&&!D[n].choices){
+ const action=$('.story-action');
+ if(action)action.hidden=true;
+ words.textContent='';let i=0;skip=()=>{clearInterval(typing);words.textContent=t;if(action)action.hidden=false;skip=null};typing=setInterval(()=>{words.textContent=t.slice(0,++i);if(i>=t.length)skip()},25)}}
 }
 function piles(){
  const k=g.piles.filter(Boolean).length;
@@ -179,6 +189,12 @@ function notebook(i){
 }
 function favorite(j){g.fav[j]=!g.fav[j];store();notebook(tab)}
 function restart(){popup('새 이야기','<p>이전 진행 기록과 개인 메모가 지워집니다. 처음부터 시작할까요?</p><nav>'+btn('취소','modal.close()')+btn('처음부터','start()')+'</nav>')}
-function settings(){popup('메뉴','<p>헤일 탐정 사무소　·　STEP 06</p><nav>'+btn('글자 출력　'+(fast?'즉시':'차례로'),'fast=!fast;if(skip)skip();store();settings()')+btn('종이 효과음　'+(muted?'꺼짐':'켜짐'),'muted=!muted;store();settings()')+'</nav>'+(home?'':'<nav>'+btn('저장 후 타이틀','store();modal.close();home=true;render()')+btn('처음부터','restart()')+'</nav>')+'<p class=small>'+(canSave?'진행 상황을 이 브라우저에 자동 저장합니다.':'저장이 제한된 환경입니다. 창을 닫으면 진행이 사라집니다.')+'<br>화면의 대화창을 누르거나 Enter 키로 다음 내용을 읽습니다. 글자가 나오는 중에는 한 번 눌러 문장을 완성합니다.</p><p class=small>프롤로그와 CASE 01 첫 사진 조사까지의 개발용 체험판입니다. 이미지와 효과음은 임시 자료입니다.</p>')}
-document.onkeydown=e=>{if(modal.open||e.repeat||home||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(['Enter',' '].includes(e.key)&&$('.talk')){e.preventDefault();$('.talk').click()}}
+function setTone(tone){
+ document.body.dataset.tone=tone==='navy'?'navy':'green';
+ try{localStorage.setItem('hale.dialogueTone',document.body.dataset.tone)}catch{}
+}
+try{setTone(localStorage.getItem('hale.dialogueTone'))}catch{setTone('green')}
+function settings(){popup('메뉴','<p>헤일 탐정 사무소　·　체험판 0.9</p><nav>'+btn('대화창 색상　'+(document.body.dataset.tone==='green'?'짙은 초록':'짙은 남색'),'switchTone()')+'</nav><nav>'+btn('글자 출력　'+(fast?'즉시':'차례로'),'fast=!fast;if(skip)skip();store();settings()')+btn('종이 효과음　'+(muted?'꺼짐':'켜짐'),'muted=!muted;store();settings()')+'</nav>'+(home?'':'<nav>'+btn('저장 후 타이틀','store();modal.close();home=true;render()')+btn('처음부터','restart()')+'</nav>')+'<p class=small>'+(canSave?'진행 상황을 이 브라우저에 자동 저장합니다.':'저장이 제한된 환경입니다. 창을 닫으면 진행이 사라집니다.')+'<br>화면의 대화창을 누르거나 Enter 키로 다음 내용을 읽습니다. 글자가 나오는 중에는 한 번 눌러 문장을 완성합니다. 황동색 테두리의 행동 버튼이 나타나면 버튼을 눌러 진행합니다.</p><p class=small>프롤로그와 CASE 01 첫 사진 조사까지의 개발용 체험판입니다. 이미지와 효과음은 임시 자료입니다.</p>')}
+function switchTone(){setTone(document.body.dataset.tone==='green'?'navy':'green');settings()}
+document.onkeydown=e=>{if(modal.open||e.repeat||home||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(['Enter',' '].includes(e.key)){const next=$('.talk, .story-action');if(next){e.preventDefault();next.click()}}}
 render()

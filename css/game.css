@@ -228,3 +228,39 @@ html,body,body *{-webkit-tap-highlight-color:rgba(0,0,0,0)!important}
 .name{font:400 16px/1.6 "Gowun Dodum",sans-serif;letter-spacing:0;-webkit-text-stroke:var(--ink,0px) currentColor}
 .opts button{font:400 var(--choice-size,14px)/1.6 "Gowun Batang",serif;letter-spacing:0;min-height:44px}
 .title h1,.break-card h2{font:700 32px/1.6 "Nanum Myeongjo",serif;letter-spacing:-1px;font-synthesis:none}
+
+/* D dialogue, with the original 90% tint fading to 72% at its upper edge. */
+[data-tone=green]{--glass:8 42 35;--deep:6 32 27}
+[data-tone=navy]{--glass:16 35 62;--deep:11 25 47}
+[data-tone] .bottom .box{
+ background:linear-gradient(rgb(var(--glass)/.72),rgb(var(--deep)/.9));
+ border:0;border-top:1px solid #d6b36f;border-radius:0;outline:0;box-shadow:0 5px 28px #0003;
+}
+[data-tone] .bottom .name{
+ position:static;align-self:flex-start;border:0;border-left:2px solid #d4af6e;
+ padding:0 0 0 10px;line-height:1.25;margin:0 0 12px;background:transparent
+}
+[data-tone] .bottom .opts button{background:rgb(var(--deep)/.92);border-width:0 0 1px;border-radius:0}
+[data-tone] .bottom .opts button:is(:focus-visible,:hover){background:rgb(var(--glass));outline-color:#b49a64}
+[data-tone] .bottom .talk:focus-visible{outline:2px solid #edce92;outline-offset:-3px}
+.story-action{
+ display:flex;align-items:center;justify-content:center;gap:14px;
+ margin:0 auto 24px;min-height:50px;width:min(93%,400px);
+ font:16px/1.5 "Gowun Batang",serif;letter-spacing:0;
+ background:linear-gradient(100deg,#a68a4320,transparent 46%,#a68a4318),rgb(var(--deep)/.97);
+ color:#ffe7b1;border:1px solid #e0bf7d;border-radius:1px;outline:1px solid #d2aa5c50;outline-offset:-5px;
+ box-shadow:0 4px 14px #0006;
+}
+.story-action:before,.story-action:after{
+ content:'';height:5px;width:5px;flex:none;border:1px solid #dfbb79;transform:rotate(45deg)
+}
+.story-action[hidden]{display:flex;visibility:hidden;pointer-events:none}
+.story-action:is(:hover,:focus-visible){background:rgb(var(--glass));outline:1px solid #ffdc96}
+@media(max-height:700px){
+ .story-action{margin-bottom:16px}
+ [data-tone] .bottom .name{margin-bottom:8px}
+}
+@media(max-height:560px){
+ [data-tone] .bottom .box{height:180px}
+ [data-tone] #app:has(.story-action){overflow:auto}
+}
