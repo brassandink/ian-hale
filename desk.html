@@ -12,10 +12,17 @@
 <style>
 #app:has(.sorting){gap:6px}
 #app:has(.sorting) .center{width:min(100%,545px);margin:auto}
-.sort-title h2{font:18px/1.5 "Gowun Dodum",sans-serif}
-.sort-title h2 span{font:16px Georgia;margin-left:10px;letter-spacing:2px}
+#app{--book:"Gowun Batang",serif}
+#app :is(header,header nav,header button,.sort-title p,#tip,.sort-finished p,.sort-finished button){font:400 14px/1.75 var(--book);letter-spacing:0}
+#app header .en,#app .sort-finished .en{font:400 12px/1.5 var(--book);letter-spacing:.18em}
+#app header nav button{padding-inline:9px}
+#app header a{padding:9px;text-decoration:none}
+#app header a:before{content:"";display:inline-block;height:13px;width:1px;background:#d6b36f70;margin-right:13px;vertical-align:middle}
+#app .panel h2{font:400 18px/1.55 var(--book);margin-bottom:4px}
+.sort-title h2 span{font:400 15px var(--book);margin-left:8px;letter-spacing:.06em}
 .panel.sort-title{padding:10px 4px}
-.sort-title p,#tip{font:13px/1.6 "Gowun Dodum",sans-serif}
+#tip{color:#f6e9cd;background:#0c0e10c9;padding:6px 2px}
+@media(max-width:350px){#app header nav button,#app header a{padding-inline:4px}}
 .sorting.desk{
  height:clamp(282px,100svh - 242px,540px);max-height:132vw;
  background:radial-gradient(ellipse at 25% 8%,#f2b87340,transparent 62%),repeating-linear-gradient(1deg,#1e0b081c 0 1px,transparent 1px 5px),repeating-linear-gradient(178deg,#72442e,#603726 6%,#633b29 10%,#502b20 17%,#714331 22%);
@@ -34,11 +41,10 @@
 .sheet{display:block;position:absolute;inset:-4% -11%;pointer-events:none;background:url(./assets/images/files.webp) 0 50% / 300% 100% no-repeat}
 .sheet2{background-position:50% 50%}
 .sheet3{background-position:100% 50%}
-.sorting .tray{width:66%;left:17%;height:25%;bottom:5%;background:linear-gradient(#25150f,#45281d);border:4px solid #67432d;outline:1px solid #b38752;box-shadow:inset 0 5px 16px #0e0604,0 8px 10px #1e0f09b0;transition:box-shadow .15s}
-.sorting .tray span{background:none;border:0;box-shadow:none;bottom:5%;height:125%;width:54%;transform:translateX(calc(var(--level)*20% - 20%)) rotate(calc(var(--level)*9deg - 9deg));filter:drop-shadow(0 -2px 3px #17070499)}
-.sorting .tray>b{background:linear-gradient(90deg,#906538,#efd097,#af854c);color:#362410;width:auto;padding:2px 14px;border:2px ridge #997144;font:600 13px "Gowun Dodum",sans-serif;margin-bottom:1%}
-.sorting .tray:after{content:'';position:absolute;inset:auto -5px -5px;height:36%;background:linear-gradient(#815037,#4c2c1d);border-top:2px solid #b38250}
-.sorting .tray.ready,.sorting .tray:focus-visible{outline:2px solid #f5d187;box-shadow:inset 0 0 22px #dbaf6066,0 0 18px #ffd68c77}
+.sorting .tray,.sorting .tray:hover{width:62%;left:19%;height:32%;bottom:3%;background:transparent url(./assets/images/tray.webp) center/100% 100% no-repeat;border:0;outline:0;box-shadow:none;filter:drop-shadow(1px 5px 4px #190b09a0);transition:filter .15s}
+.sorting .tray span{background:none;border:0;box-shadow:none;bottom:12%;height:76%;width:41%;padding:0;transform:translateX(calc(var(--level)*38% - 38%)) rotate(calc(var(--level)*4deg - 4deg));filter:drop-shadow(0 2px 2px #170704aa)}
+.sorting .tray.ready,.sorting .tray:focus-visible{filter:brightness(1.18) drop-shadow(0 0 6px #ffdb87)}
+.sorting .tray:focus-visible{outline:1px solid #f5d187}
 #app.inspect:has(.sort-title,.sort-finished) .center{animation:none}
 </style>
 <script>
@@ -55,7 +61,7 @@ function render(){
  app.className='inspect'
  $('#art').style.backgroundImage='url(assets/images/office.webp)'
  let hd=''
- hd='<header><div><span class=en>PROLOGUE</span><br>서류 정리 미리보기</div><nav>'+btn('다시 하기','resetDesk()')+'<a class=gold href="./?v=15">게임으로</a></nav></header>'
+ hd='<header><div><span class=en>PROLOGUE</span><br>첫 출근</div><nav>'+btn('다시 하기','resetDesk()')+'<a class=gold href="./?v=15">게임으로</a></nav></header>'
  let body=piles()
  if(g.at===191)body=shell('<div class="panel sort-finished"><div class="en gold">3 / 3</div><h2>서류 정리 완료</h2><p>'+lines[191]+'</p><br>'+btn('한 번 더 정리하기','resetDesk()')+'</div>')
  app.innerHTML=hd+body
@@ -64,10 +70,10 @@ function piles(){
 
  const filed=g.piles.filter(Boolean),k=filed.length
  const paper=i=>'<i aria-hidden="true" class="sheet sheet'+i+'"></i>'
- return shell('<div class="panel sort-title"><h2>서류 정리 <span>'+k+' / 3</span></h2><p class=small>서류 세 묶음을 아래 서류함으로 끌어 놓으세요.</p></div>'+
+ return shell('<div class="panel sort-title"><h2>서류 정리 <span>'+k+' / 3</span></h2><p class=small>서류를 아래 서류함으로 끌어 놓으세요.</p></div>'+
  '<div class="desk sorting">'+[1,2,3].filter(i=>!filed.includes(i)).map(i=>
  '<button aria-label="서류 '+i+'" aria-pressed="'+(g.sel===i)+'" data-file="'+i+'" class="file '+(g.sel===i?'on':'')+'" onclick="pick('+i+')">'+paper(i)+'</button>').join('')+
- '<button class=tray onclick="place()" aria-label="서류함">'+filed.map((i,j)=>'<span style="--level:'+j+'">'+paper(i)+'</span>').join('')+'<b>서류함</b></button></div>'+
+ '<button class=tray onclick="place()" aria-label="서류함">'+filed.map((i,j)=>'<span style="--level:'+j+'">'+paper(i)+'</span>').join('')+'</button></div>'+
  '<div class=small role=status id=tip>'+(g.sel?'서류함을 눌러 넣으세요.':'서류와 서류함을 차례로 눌러도 돼요.')+'</div>')
 }
 function resetDesk(){g=fresh();g.at=181;render()}
