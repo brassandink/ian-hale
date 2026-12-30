@@ -369,7 +369,8 @@ button.mail-passage{align-content:center;gap:32px}
 .mail-passage:focus-visible strong{outline:1px solid #cca563;outline-offset:4px}
 
 body:has(.landing-art) #art{filter:blur(4px) brightness(.54)}
-.landing-art{display:block;margin:auto;width:min(88%,460px,43svh);height:auto;aspect-ratio:3/2;border:1px solid #d3b374;outline:1px solid #c8aa6766;outline-offset:4px;box-shadow:0 6px 24px #0009}
+.landing-art{display:block;margin:auto;width:min(88%,460px,43svh);height:auto;aspect-ratio:3/2}
+.landing-art,#wake-scene img{border:1px solid #d3b374;outline:1px solid #c8aa6766;outline-offset:4px;box-shadow:0 6px 24px #0009}
 @media(prefers-reduced-motion:no-preference){.landing-art{animation:fade-in .38s ease-out}}
 header nav a.gold{align-self:center;padding:0 6px}
 
@@ -411,8 +412,5 @@ header nav a.gold{align-self:center;padding:0 6px}
 /* The book reveal stays in place across both lines of dialogue. */
 #wake-scene{position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:0;background:linear-gradient(#0c0908de,#130d09d9,#090807f0);transition:opacity .42s ease-in}
 #wake-scene.visible{opacity:1;transition:opacity .65s ease-in-out}
-#wake-scene img{position:absolute;left:50%;top:var(--wake-y,38%);transform:translate(-50%,-50%);width:min(100%,calc(var(--wake-h,50svh)*1.504),1100px);height:auto;aspect-ratio:764/508;mask-image:linear-gradient(transparent,black 10%,black 82%,transparent);-webkit-mask-image:linear-gradient(transparent,black 10%,black 82%,transparent)}
-@media(min-width:700px){
- #wake-scene img{mask-image:linear-gradient(90deg,transparent,black 10%,black 90%,transparent),linear-gradient(transparent,black 6%,black 89%,transparent);mask-composite:intersect}
-}
+#wake-scene img{position:absolute;left:50%;top:var(--wake-y,38%);transform:translate(-50%,-50%);width:min(calc(100% - 40px),calc((var(--wake-h,50svh) - 22px)*1.504),1100px);height:auto;aspect-ratio:764/508}
 @media(prefers-reduced-motion:reduce){#wake-scene,#wake-scene.visible{transition:none}}
