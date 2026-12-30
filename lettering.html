@@ -1,0 +1,92 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>헤일 탐정 사무소 · 글꼴 견본</title>
+<style>
+@font-face{font-family:A;src:url(assets/type/study-0.woff)}
+@font-face{font-family:B;src:url(assets/type/study-1.woff)}
+@font-face{font-family:C;src:url(assets/type/study-2.woff)}
+@font-face{font-family:D;src:url(assets/type/study-3.woff)}
+@font-face{font-family:Gowun;src:url(assets/type/gowun04.woff)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#101919;color:#fff3da;font:14px/1.55 system-ui,sans-serif;word-break:keep-all}
+main{max-width:850px;margin:auto;padding:23px 15px}
+header{text-align:center}
+small,em{font:12px Georgia;letter-spacing:.2em;color:#e7c991}
+h1{font:24px serif;margin:7px auto 16px}
+section{position:sticky;top:0;z-index:3;background:#101919fa;padding-bottom:9px;border-bottom:1px solid #836745}
+nav,footer,.bar,.controls,label{display:flex;gap:8px;align-items:center;justify-content:space-between}
+nav{gap:0}
+button,select,a{font:inherit;cursor:pointer;color:#dbcdb3;border:1px solid #766345;border-radius:3px;padding:7px 10px;background:#1b2e29;min-height:40px;text-decoration:none}
+nav button{flex:1;border-radius:0;background:#131f1d;border-color:#544b37}
+button[aria-pressed=true]{color:#18221f;background:#e0c28c;border-color:#e0c28c}
+.bar{margin:10px 0}
+select{flex:1;min-width:0}
+label{flex:1;min-width:0;flex-wrap:wrap;font-size:13px;gap:0}
+.controls{gap:22px}
+input{width:100%;margin:0;accent-color:#e2bf80;height:25px}
+output{color:#ebc98d}
+#list{display:grid;gap:20px;margin:16px auto 24px}
+article{min-width:0}
+h2{font:14px system-ui;color:#f5dfb6;display:flex;align-items:center;gap:10px;margin:0 0 8px}
+em{font-size:20px}
+.sample{background:linear-gradient(#0c12134a,#0d101265),url(assets/images/office.webp) center 40%/cover;padding:37px 0 0;border-radius:4px}
+.box{background:linear-gradient(115deg,#18232ff7,#101b23f2);border:1px solid #c6a56e;outline:1px solid #b59a6259;outline-offset:-6px;padding:25px 19px 17px;position:relative;font:15px/1.85 Gowun,serif;white-space:pre-line}
+.test{font:var(--size)/1.6 var(--family);letter-spacing:var(--space);font-synthesis:none}
+.name{position:absolute;bottom:calc(100% - 14px);left:22px;padding:4px 22px;background:#493329;color:#f1d6a3;border:1px solid #ae8c58}
+.choice{padding:8px 10px;border:1px solid #bea57099;background:#221b17f5;text-align:center;margin:0 12px 7px;border-radius:3px}
+.choices{padding:18px 0 4px}
+.cover{text-align:center;padding:35px 0;background:linear-gradient(#091616cc,#111c1cde),url(assets/images/office.webp) center/cover}
+.cover .test{margin:9px 0;text-shadow:0 3px 12px black}
+p{text-align:center;color:#b9bcaf;font-size:13px}
+@media(min-width:700px){#list{grid-template-columns:repeat(2,1fr)}}
+@media(max-height:550px){section{position:static}}
+</style>
+<main><header><small>HALE　·　TYPE STUDY　II</small><h1>헤일 탐정 사무소</h1></header>
+<section>
+<nav><button>인물 이름</button><button>선택지</button><button>제목</button></nav>
+<div class="bar"><select aria-label="예시"></select><button id="reset">초기화</button></div>
+<div class="controls">
+<label>크기<output></output><input type="range" id="size"></label>
+<label>자간<output></output><input type="range" id="space" min="-1" max="3" step=".1"></label>
+</div></section>
+<div id="list"></div>
+<p>비교용 화면이에요. 본편과 저장 기록은 그대로예요.</p>
+<footer><a href="./?v=06">게임으로</a><a href="assets/type/licenses.txt">글꼴 라이선스</a></footer></main>
+<script src="js/glow.js?v=06"></script>
+<script>
+const q=s=>document.querySelector(s),tabs=[...document.querySelectorAll('nav button')],pick=q('select'),size=q('#size'),space=q('#space');
+const labels=[['이안 헤일','조수','에밀리 터너','토머스 리드','조수 · 면접 당일'],['첫 인사','서류 정리'],['헤일 탐정 사무소','첫 출근','사진을 찍은 사람']];
+const options=[['좋은 아침입니다.','혹시 제가 너무 일찍 왔나요?','조금 더 주무셔도 되는데요.'],['…저 밑에요?','제가 도와드릴게요.','생각보다 일거리가 많네요.']];
+const defaults=[[16,1,0],[15,0,0],[32,-.5,0]],state=defaults.map(a=>a.slice());
+const names=['고운바탕','나눔명조 Bold','고운돋움','Noto Sans KR Medium'];
+let mode=0;
+function adjust(){
+ state[mode]=[+size.value,+space.value,pick.selectedIndex];
+ for(const el of [size,space]){
+  el.previousElementSibling.value=el.value+'px';
+  document.body.style.setProperty('--'+el.id,el.value+'px');
+ }
+}
+function draw(){
+ adjust();
+ const i=pick.selectedIndex,txt=labels[mode][i];
+ let html;
+ if(!mode){
+ const sample=['“아뇨. 딱 십 분 일찍 오셨습니다.”\n그가 손목시계에서 눈을 뗐다.\n“제가 조금 늦게 일어났습니다.”','“혹시 저를 채용하신 이유를 여쭤봐도 될까요?”','“저는 그 사람 이름을 제대로 생각해 본 적이 없네요.”','“나도 어쩔 수 없는 영국 사람이라 무슨 말을 해야 할지 모를 때 일단 물부터 끓이거든.”','“저, 혹시 저 시계 멈췄나요?”'][i];
+ html='<div class="sample"><div class="box"><span class="test name">'+txt+'</span>'+sample+'</div></div>';
+ }else if(mode===1)html='<div class="sample choices">'+options[i].map(t=>'<div class="test choice">'+t+'</div>').join('')+'</div>';
+ else html='<div class="cover"><small>'+['LONDON · 2027','PROLOGUE','CASE 01'][i]+'</small><div class="test">'+txt+'</div><small>'+['HALE DETECTIVE AGENCY','THE FIRST DAY','THE ONE BEHIND THE CAMERA'][i]+'</small></div>';
+ q('#list').innerHTML=names.map((n,j)=>'<article style="--family:'+'ABCD'[j]+'"><h2><em>'+'ABCD'[j]+'</em>'+n+'</h2>'+html+'</article>').join('');
+}
+function select(m){
+ mode=m; tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===m));
+ pick.innerHTML=labels[m].map(t=>'<option>'+t+'</option>').join('');
+ size.min=m===2?22:13;size.max=m===2?40:22;
+ [size.value,space.value,pick.selectedIndex]=state[m];draw();window.scrollTo(0,0);
+}
+tabs.forEach((b,i)=>b.onclick=()=>select(i));
+size.oninput=space.oninput=adjust;
+pick.onchange=draw;
+q('#reset').onclick=()=>{state[mode]=defaults[mode].slice();select(mode)};
+select(0);
+</script></html>
