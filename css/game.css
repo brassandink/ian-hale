@@ -144,3 +144,73 @@ header nav button{font-size:13px}
 .thing svg{height:74px}
 }
 
+
+/* Keep page scroll out of the dialogue loop. Long documents scroll inside the stage. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+#app{height:100%;height:100svh;min-height:0;overflow:auto;overflow-anchor:none;overscroll-behavior:contain;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
+#app>*{flex-shrink:0}
+#app:not(.inspect):not(.home){display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-items:center;gap:0;overflow:hidden}
+#app:not(.inspect):not(.home) .center{grid-row:2;overflow:auto;max-height:100%;margin:0;animation:none;padding:10px 0}
+.bottom{grid-row:3;margin:0;padding:24px 0 0!important;animation:none;max-height:calc(100svh - 118px);overflow:auto;scrollbar-width:thin}
+.bottom .box{height:clamp(196px,27svh,252px);display:flex;flex-direction:column}
+#words{overflow-y:auto;min-height:0!important;flex:1;scrollbar-width:thin;white-space:pre-line}
+.next{margin-top:6px}
+.opts{margin-bottom:26px}
+.opts button,.talk,.file,.tray{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button:active{transform:none}
+.center,.paper{animation:none}
+#app.home{justify-content:safe center}
+.sorting{position:relative;width:min(100%,600px);height:clamp(310px,56svh,500px);isolation:isolate;margin:12px auto;touch-action:none}
+.sorting .file{position:absolute;width:32%;height:34%;max-width:165px;touch-action:none;cursor:grab;transform:rotate(var(--tilt));padding:0;transition:box-shadow .15s}
+.file[data-file="1"]{left:12%;top:15%;--tilt:-21deg}
+.file[data-file="2"]{right:14%;top:6%;--tilt:17deg}
+.file[data-file="3"]{left:39%;top:25%;--tilt:-9deg}
+.sorting .file.held{z-index:6;cursor:grabbing;box-shadow:2px 3px #fff2cf,3px 6px #b79561,4px 18px 24px #1b0b09b8}
+.tray{position:absolute;bottom:4%;left:15%;width:70%;height:29%;background:#381f16;border:5px ridge #ab7646;box-shadow:inset 0 7px 15px #170c09,0 8px 12px #16090988;display:flex;align-items:end;justify-content:center;padding:0}
+.tray span{position:absolute;width:76%;height:82%;bottom:calc(6% + var(--level)*7%);background:#e4c489;color:#673e22;border:1px solid #a4824f;box-shadow:0 -2px 6px #180d0b77;padding:5px}
+.tray b{z-index:1;width:100%;background:linear-gradient(#92603e,#56321d);border-top:2px solid #bc905d;color:#ffe0aa;padding:3px;font-weight:400}
+.tray.ready{background:#82633d;outline:3px solid #ffd997;box-shadow:0 0 22px #ffcf6caa}
+.break-card{padding:clamp(25px,6vw,58px) 18px;background:linear-gradient(135deg,#162e2bfa,#131918);animation:fade-in .55s}
+.break-card hr{margin:32px auto;border:0;border-top:1px solid #d7b17380;width:68%}
+.break-card h2{margin:10px 0;font-size:clamp(26px,4vw,40px)}
+.break-card nav{margin:38px auto 16px}
+.break-card nav button{min-width:39%}
+.break-card small{color:#d6c7ac}
+.enter-case{animation:fade-in .4s}
+@keyframes fade-in{from{opacity:0}}
+@media(max-width:650px){
+ .paper input,.paper select,textarea{font-size:16px}
+ #app.home{justify-content:safe flex-end}
+ .title{margin:auto auto 5svh}
+ header{flex-wrap:nowrap;align-items:center}
+ header nav{flex-wrap:nowrap;gap:4px}
+ header nav button{padding:5px 8px;white-space:nowrap}
+ .bottom .box{height:clamp(205px,29svh,255px)}
+}
+@media(max-height:560px){
+ .bottom .box{height:145px;padding:20px 18px 8px}
+ .bottom:has(.opts){display:flex;flex-direction:column-reverse;padding-top:0!important}
+ .opts{margin:10px auto}
+ #app:not(.inspect):not(.home):has(.center),#app:not(.inspect):not(.home):has(.opts){display:flex;overflow:auto}
+ #app:not(.inspect):not(.home) .center{max-height:none}
+ .bottom{max-height:none;overflow:visible}
+ .bottom:has(.opts){padding-top:22px!important}
+}
+@media(min-width:651px){.bottom .box{height:clamp(265px,29svh,292px)}}
+@media(max-width:650px) and (min-height:561px){
+ .bottom .box{height:clamp(243px,29svh,255px)}
+}
+@media(max-height:700px) and (min-height:561px){
+ .bottom .box{padding:19px 16px 9px}
+ .opts{gap:4px;margin-bottom:22px}
+ .opts button{padding:4px 8px}
+ .bottom{padding-top:20px!important}
+}
+@media(min-height:561px){
+ .bottom .opts{max-height:calc(100svh - 406px);overflow:auto;padding:1px}
+}
+@media(max-width:359px) and (min-height:561px){
+ .bottom .box{height:255px;padding:19px 16px 9px}
+ .bottom .opts{max-height:calc(100svh - 415px)}
+}

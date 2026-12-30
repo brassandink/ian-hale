@@ -34,13 +34,13 @@ opt(343,'343 345',[['그런데 주무시고 계셨잖아요.',349],['범인은 �
 replies(['349','351 352 353'],287,'조사를 마친다')
 add(359,'359 361',365,'','이안 헤일')
 add(365,'365 367',287,'조사를 마친다','이안 헤일')
-add(377,'377 379 381 383',287,'조사를 마친다','이안 헤일')
+add(377,'377',379);add(379,'379 381 383',287,'조사를 마친다','이안 헤일')
 add(391,'391 393',397)
 opt(397,'397',[['주로 어떤 사건을 맡으시나요?',401],['제가 잘할 수 있을지 모르겠네요.',404],['오늘부터 바로 일을 시작하나요?',408],['지금은 없습니다.',415]],'이안 헤일')
 replies(['401 402','404 405 406','408 409'],415)
 seq([[415,'415 417 419'],[423,'423 425 427','봉투를 받는다']],442)
 add(444,'444',452,'사진을 살펴본다')
-seq([[466,'466 468 470'],[474,'474 476 478'],[482,'482 484','사진을 조사한다']],486)
+seq([[466,'466 468 470'],[474,'474'],[476,'476 478','','이안 헤일'],[482,'482 484','사진을 조사한다']],486)
 opt(498,'484',[498,499,500,501].map((v,i)=>[lines[v].slice(5,-3),[503,507,509,511][i]]),'이안 헤일')
 replies(['503 504 505','507','509','511 512 513'],517)
 add(517,'517 519',522,'첫 조사 마치기','이안 헤일')
@@ -52,8 +52,8 @@ function go(n){
  let prev=g.at;
  if(prev===231)g.seen.book=true;
  if([249,251,253].includes(prev))g.seen.key=true;
- if([261,271,365,377,327,335,349,351].includes(prev))g.seen[prev]=true;
- if(prev===365)g.seen.sofa=true;
+ if([261,271,365,327,335,349,351].includes(prev))g.seen[prev]=true;
+ if(prev===379)g.seen[377]=true;if(prev===365)g.seen.sofa=true;
  if(n===359&&g.seen.sofa)n=360;if(n===237&&g.seen.key)n=238;if(n===211&&g.seen.book){notebook(0);return}
  if(prev===486&&n===498)g.seen.child=true;
  if(n===466)back=false;
@@ -68,14 +68,19 @@ D[238]={text:'포장지를 벗긴 흰 머그잔이다. 안에 들어 있던 사�
 function start(){modal.close();home=false;g=fresh();store();render()}
 function submitApp(ev){ev.preventDefault();let f=new FormData(ev.target);if(!f.get('first').trim()||!f.get('last').trim()){ev.target.querySelector('small').textContent='성과 이름을 입력해 주세요.';return}
 g.first=f.get('first').trim();g.last=f.get('last').trim();g.gender=f.get('gender');fx();go(26)}
-function title(){app.innerHTML='<section class="title"><div class=crest>H</div><div class="rule en">LONDON · 2027</div><h1>헤일 탐정 사무소</h1><div class=en style="margin:8px 0 37px">HALE DETECTIVE AGENCY</div>'+(g?btn('이어하기','home=false;render()'):'')+btn('새 이야기',g?'restart()':'start()')+btn('환경 설정','settings()')+'<small>첫 출근　·　체험판  0.1</small>'+(canSave?'':'<small>현재 환경에서는 진행 기록을 저장할 수 없어요.</small>')+'</section>'}
+function title(){app.innerHTML='<section class="title"><div class=crest>H</div><div class="rule en">LONDON · 2027</div><h1>헤일 탐정 사무소</h1><div class=en style="margin:8px 0 37px">HALE DETECTIVE AGENCY</div>'+(g?btn('이어하기','home=false;render()'):'')+btn('새 이야기',g?'restart()':'start()')+btn('환경 설정','settings()')+'<small>첫 출근　·　체험판  0.2</small>'+(canSave?'':'<small>현재 환경에서는 진행 기록을 저장할 수 없어요.</small>')+'</section>'}
 function goal(n){return n<26?'채용 지원서':n<55?'합격 통지':n<87?'2월 8일 월요일 · 런던':n<181?'오전 9시 50분 · 첫 출근':n<203?'책상 위의 서류 정리':n<287?'수첩과 머그잔 확인':n<391?'사무소 둘러보기':n<442?'첫 번째 업무':n<486?'의뢰 내용 확인':n<522?'가족사진 조사':'첫 조사 완료'}
 function render(){
+ drag=null;
  clearInterval(typing);skip=null;let n=home?-1:g.at;
  $('#art').className=n===423?'artcase':'';let art=n>=55&&n<=77?'lane':n===99||n===103?'wake':n===423?'case':'office';
  $('#art').style.backgroundImage='url('+artUrls[art]+')';
  app.className=home?'home':n<55||[181,203,442,452,486,522].includes(n)?'inspect':'';
- window.scrollTo(0,0);if(home){title();return}
+ if(home){title();return}
+ if(n===442){
+  app.innerHTML=shell('<section class="panel break-card"><div class="en rule">PROLOGUE</div><p>첫 출근　·　프롤로그 완료</p><hr><div class="en gold">CASE 01</div><h2>사진을 찍은 사람</h2><i>The One Behind the Camera</i><nav>'+btn('홈으로','home=true;render()')+jump('계속 진행하기',444,'primary')+'</nav><small>'+(canSave?'진행 상황을 저장했습니다.':'이 브라우저에서는 저장이 제한됩니다.')+'</small></section>')
+  return
+ }
  let hd='<header><div><span class=en>'+(n<442?'PROLOGUE':'CASE 01')+'</span><br>'+goal(n)+'</div><nav>'+(g.log.length?btn('대사록','logbook()'):'')+(g.seen.book?btn('수첩','notebook(0)'):'')+btn('메뉴','settings()')+'</nav></header>'
  let body=''
  if(n===0)body='<form class=paper onsubmit="submitApp(event)"><div class=en>HALE DETECTIVE AGENCY</div><h2>채용 지원서</h2><p>사설탐정 조수　·　London, UK</p><p>자료 조사, 사건 기록 및 현장 조사 보조</p><hr><div class=row><label>성<input name=last required maxlength=12 placeholder="성" autocomplete=off></label><label>이름<input name=first required maxlength=16 placeholder="이름" autocomplete=off></label></div><label>성별　<select required name=gender><option value="">선택</option><option>여성</option><option>남성</option></select></label><hr><small>게임에 사용할 가명을 입력하세요. 이 기기에만 저장됩니다.</small><button>지원서 제출　→</button></form>';
@@ -83,7 +88,6 @@ function render(){
  else if(n===181)body=piles()
  else if(n===203)body=desk()
  else if(n===287)body=shell('<div class="panel"><div class=en>2A　·　HALE</div><h2>사무소 둘러보기</h2><div class=rule>✧</div><div class=things>'+[[293,'현관 쪽 벽시계',g.seen[327]||g.seen[335]],[343,'추리소설',g.seen[349]||g.seen[351]],[359,'가죽 소파',g.seen.sofa],[377,'벽난로',g.seen[377]]].map(([i,t,v])=>jump(t+(v?' ✓':''),i)).join('')+'</div><br><div class=actions>'+jump('내 책상',203)+jump('이안에게 돌아간다',391,'primary')+'</div></div>')
- else if(n===442)body=shell('<section class=panel><div class="rule en">CASE　01</div><h2 style="font-size:clamp(26px,4vw,40px)">사진을 찍은 사람</h2><i>The One Behind the Camera</i><div style="margin:30px auto;background:linear-gradient(158deg,#e2bb87 49%,#84623e 50%,#c49b6b 51%);color:#442417;padding:36px;width:min(90%,360px);box-shadow:0 6px 22px #0006"><div class=crest style="background:#742b23">01</div></div>'+jump('봉투를 연다',444,'primary')+'</section>')
  else if(n===452||n===486)body=photo()
  else if(n===522)body=shell('<div class=panel><div class="rule en">SCENE　01</div><h2>첫 조사를 마쳤습니다</h2><p>다음 장면　·　기억 속의 오빠</p><p class=small>이번 체험판은 에밀리와의 면담 직전까지입니다.</p><br><nav>'+jump('사진 다시 조사하기',486)+btn('타이틀로','home=true;render()')+'</nav></div>')
  else{
@@ -92,20 +96,59 @@ function render(){
  body=(extra?shell(extra):'')+'<section class=bottom style="'+(extra?'padding-top:20px':'')+'">'+(d.choices?'<div class=opts>'+d.choices.map(([t,i])=>jump(t,i)).join('')+'</div>':'')+'<div class="box '+(d.choices?'':'talk')+'" '+(d.choices?'':'role=button tabindex=0 onclick="go('+d.to+')"')+'>'+(who?'<span class=name>'+who+'</span>':'')+'<div id=words style="white-space:pre-line"></div>'+(d.choices?'':'<span class=next>'+(d.label||'다음')+'　▾</span>')+'</div></section>'
  }
  app.innerHTML=hd+body;
- let words=$('#words');if(words){if($('.bottom').getBoundingClientRect().bottom>innerHeight)window.scrollTo(0,document.documentElement.scrollHeight);let t=D[n].text.replace(/^> /,'');words.textContent=t;
- if(!fast&&!D[n].choices){words.style.minHeight=words.offsetHeight+'px';words.textContent='';let i=0;skip=()=>{clearInterval(typing);words.textContent=t;skip=null};typing=setInterval(()=>{words.textContent=t.slice(0,++i);if(i>=t.length)skip()},25)}}
+ if(n===444) $('.bottom').classList.add('enter-case');
+ let words=$('#words');if(words){let t=D[n].text.replace(/^> /,'');words.textContent=t;
+ if(!fast&&!D[n].choices){words.textContent='';let i=0;skip=()=>{clearInterval(typing);words.textContent=t;skip=null};typing=setInterval(()=>{words.textContent=t.slice(0,++i);if(i>=t.length)skip()},25)}}
 }
 function piles(){
- let k=g.piles.filter(Boolean).length;
- return shell('<div class=panel><h2>서류 정리　'+k+' / 3</h2><p class=small>서류와 빈자리를 차례로 누르거나, 서류를 끌어 옮기세요.</p></div><div class="desk grid">'+[1,2,3].map(i=>g.piles.includes(i)?'<div></div>':'<button data-file="'+i+'" class="file '+(g.sel===i?'on':'')+'" onclick="pick('+i+')">FILE<br>0'+i+'</button>').join('')+g.piles.map((v,i)=>v?'<button class=file disabled>✓　0'+v+'</button>':'<button class=slot data-slot="'+i+'" onclick="place('+i+')">빈자리</button>').join('')+'</div><span id=tip>'+(g.sel?'옮길 빈자리를 골라 주세요.':'')+'</span>')
+ const k=g.piles.filter(Boolean).length;
+ return shell('<div class="panel"><h2>서류 정리　'+k+' / 3</h2><p class=small>흩어진 서류를 아래 서류함으로 끌어 놓으세요.</p></div>'+
+ '<div class="desk sorting">'+[1,2,3].filter(i=>!g.piles.includes(i)).map(i=>
+ '<button aria-label="서류 '+i+'" data-file="'+i+'" class="file '+(g.sel===i?'on':'')+'" onclick="pick('+i+')">FILE<br>0'+i+'</button>').join('')+
+ '<button class=tray onclick="place()" aria-label="서류함">'+g.piles.filter(Boolean).map((i,j)=>'<span style="--level:'+j+'">FILE　0'+i+'</span>').join('')+'<b>서류함</b></button></div>'+
+ '<div class=small role=status id=tip>'+(g.sel?'서류함을 눌러 넣으세요.':'서류와 서류함을 차례로 눌러도 돼요.')+'</div>')
 }
 function pick(i){g.sel=g.sel===i?0:i;store();render()}
-function place(i){if(!g.sel){$('#tip').textContent='먼저 서류를 골라 주세요.';return}g.piles[i]=g.sel;g.sel=0;fx();if(g.piles.every(Boolean))go(191);else{store();render()}}
-let drag;
-app.onpointerdown=e=>{if(e.target.dataset.file)drag={i:+e.target.dataset.file,x:e.clientX,y:e.clientY}}
-app.onpointermove=e=>{if(drag&&Math.hypot(drag.x-e.clientX,drag.y-e.clientY)>9){let el=$('[data-file="'+drag.i+'"]');if(el){el.style.cssText='pointer-events:none;z-index:8;transform:translate('+(e.clientX-drag.x)+'px,'+(e.clientY-drag.y)+'px)';drag.moved=true}}}
-app.onpointercancel=()=>{if(drag){drag=null;render()}}
-app.onpointerup=e=>{let d=drag;drag=null;if(!d?.moved)return;let slot=document.elementFromPoint(e.clientX,e.clientY)?.dataset.slot;g.sel=d.i;slot!==undefined?place(+slot):render()}
+function place(){
+ if(!g.sel){$('#tip').textContent='먼저 서류를 골라 주세요.';return}
+ let j=g.piles.indexOf(0);
+ if(j<0||g.piles.includes(g.sel))return;
+ g.piles[j]=g.sel;g.sel=0;fx();
+ if(g.piles.every(Boolean))go(191);else{store();render()}
+}
+let drag=null;
+app.addEventListener('pointerdown',e=>{
+ const file=e.target.closest('[data-file]');
+ if(!file||drag||e.button!==0||!e.isPrimary)return;
+ file.setPointerCapture(e.pointerId);
+ drag={file,id:e.pointerId,x:e.clientX,y:e.clientY,tray:$('.tray')};
+});
+function overTray(d,e){
+ const r=d.tray.getBoundingClientRect(), f=d.file.getBoundingClientRect();
+ const inside=(x,y)=>x>=r.left-10&&x<=r.right+10&&y>=r.top-12&&y<=r.bottom+10;
+ return inside(e.clientX,e.clientY)||inside(f.left+f.width/2,f.top+f.height/2);
+}
+app.addEventListener('pointermove',e=>{
+ const d=drag;if(!d||e.pointerId!==d.id)return;
+ let x=e.clientX-d.x,y=e.clientY-d.y;
+ if(!d.moved&&Math.hypot(x,y)<5)return;
+ d.moved=true;
+ d.file.classList.add('held');
+ d.file.style.transform='translate('+x+'px,'+y+'px) rotate(-3deg)';
+ d.tray.classList.toggle('ready',overTray(d,e));
+});
+function endDrag(e){
+ const d=drag;if(!d||e.pointerId!==d.id)return;
+ drag=null;
+ if(!d.moved)return;
+ const ok=e.type==='pointerup'&&overTray(d,e);
+ d.file.classList.remove('held');d.file.style.transform='';d.tray.classList.remove('ready');
+ // A drag may synthesize a click even when the pointer is captured.
+ if(!ok)d.file.replaceWith(d.file.cloneNode(true));
+ if(ok){g.sel=Number(d.file.dataset.file);place()}
+ else if($('#tip')) $('#tip').textContent='서류함 위에서 손을 놓으세요.';
+}
+for(const evt of ['pointerup','pointercancel','lostpointercapture'])app.addEventListener(evt,endDrag);
 const drawings=[
 '<rect x="42" y="9" rx="8" width="104" height="123" fill="#c5ad7e"/><rect x="39" y="6" rx="7" width="106" height="122" fill="#203a30" stroke="#151819" stroke-width="4"/><path d="M52 9V126M62 16H135V117H62Z" fill="none" stroke="#b89158"/><path fill="#a37b44" d="M120 61h30v21h-30z"/><text x="98" y="72" font-size="24" text-anchor="middle" fill="#dcb875">H</text>',
 '<path d="M120 45Q185 33 151 83L120 99" fill="none" stroke="#d8d2c4" stroke-width="13"/><path d="M34 30L44 109Q85 143 128 109L138 30" fill="#eee8d7"/><ellipse cx="86" cy="32" rx="52" ry="18" fill="#958f83" stroke="#fff8ea" stroke-width="6"/><path d="M96 24l43 21-25 43-42-20Z" fill="#d5b46a"/><text x="104" y="63" fill="#543a22">£ 6</text>',
