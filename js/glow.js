@@ -13,17 +13,23 @@ document.addEventListener('click',event=>{
   Object.assign(glow.style,{
    position:'fixed',inset:'0',pointerEvents:'none',overflow:'hidden',zIndex:2147483647
   });
-  const halo=document.createElement('span');
-  Object.assign(halo.style,{
-   position:'absolute',width:'124px',height:'124px',left:x-62+'px',top:y-62+'px',
-   background:'radial-gradient(circle,#fffbe8 0%,#ffdf89ce 7%,#ffbd4490 17%,#faba3c33 39%,transparent 69%),radial-gradient(circle,transparent 42%,#ffdb78b0 44%,#ffce5d33 46%,transparent 50%)'
-  });
-  glow.append(halo);
+  const stars=calm?[[0,0,12,0]]:[[0,0,17,0],[10,-9,8,24],[-9,6,5,42]];
+  for(const [dx,dy,size,delay] of stars){
+   const star=document.createElement('span');
+   Object.assign(star.style,{
+    position:'absolute',width:size+'px',height:size+'px',
+    left:x+dx-size/2+'px',top:y+dy-size/2+'px',
+    filter:'drop-shadow(0 0 1.5px #fff8)'
+   });
+   star.innerHTML='<svg width="100%" height="100%" viewBox="0 0 20 20" style="display:block"><path fill="white" d="M10 0Q10.7 8.1 11.9 8.6Q13 9.5 20 10Q10.9 10.6 10.8 12.6L10 20Q9.4 11.4 8.1 11.1Q7 10.5 0 10Q8 9.4 8.7 8.5Q9.5 7.4 10 0Z"/></svg>';
+   glow.append(star);
+   const peak=dx===0 ? .45 : .32;
+   star.animate(calm?[{opacity:peak},{opacity:0}]:[
+    {opacity:0,transform:'scale(.38)'},{opacity:peak,transform:'scale(1)',offset:.24},
+    {opacity:peak*.9,transform:'scale(.88)',offset:.48},{opacity:0,transform:'scale(.16)'}
+   ],{delay,duration:calm?130:225,fill:'both'});
+  }
   (document.querySelector('dialog[open]')||document.body).append(glow);
-  const anim=halo.animate(calm?[{opacity:.75},{opacity:0}]:[
-   {opacity:.92,transform:'scale(.36)'},{opacity:1,transform:'scale(.75)',offset:.26},
-   {opacity:.68,transform:'scale(.92)',offset:.52},{opacity:0,transform:'scale(1.12)'}
-  ],{duration:calm?240:620,easing:'ease-out'});
-  anim.onfinish=anim.oncancel=()=>glow.remove();
+  setTimeout(()=>glow.remove(),calm?150:280);
  });
 },true);
