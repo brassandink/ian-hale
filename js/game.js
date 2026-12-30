@@ -1,0 +1,141 @@
+
+const artUrls={"office": "assets/images/office.webp", "wake": "assets/images/wake.webp", "lane": "assets/images/lane.webp", "photo": "assets/images/photo.webp", "case": "assets/images/case.webp"};
+const $=s=>document.querySelector(s), app=$('#app'),modal=$('#modal'),key='hale06.v1',D={};
+let g,home=true,zoom=1,marks=false,back=false,tab=0,typing,skip,muted=false,fast=false,canSave=true,ctx;
+function esc(t){return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+function fresh(){return {at:0,log:[],seen:{},fav:{},note:'',piles:[0,0,0],sel:0,history:{}}}
+function store(){try{localStorage.setItem(key,JSON.stringify({g,fast,muted}))}catch{canSave=false}}
+try{let a=JSON.parse(localStorage.getItem(key));if(a){({g,fast,muted}=a)}}catch{canSave=false}
+function fx(long=false){if(muted)return;try{ctx??=new AudioContext();if(ctx.state=='suspended')ctx.resume();let n=ctx.createBuffer(1,ctx.sampleRate*(long?.32:.11),ctx.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*.115*(1-i/a.length)**2;let node=ctx.createBufferSource(),f=ctx.createBiquadFilter();f.frequency.value=long?900:1700;node.buffer=n;node.connect(f).connect(ctx.destination);node.start()}catch{}}
+function txt(ids){return ids.split(' ').map(i=>lines[i].replace(/^\*\*([①-④] )?(이안|조수)\*\*　/,'').replaceAll('**','')).join('\n')}
+function add(id,ids,to,label,face,choices){D[id]={text:txt(ids),to,label,face,choices}}
+function seq(route,to){route.forEach(([id,ids,label,face],i)=>add(id,ids,route[i+1]?.[0]??to,label,face))}
+function opt(id,ids,arr,face){add(id,ids,0,'',face,arr)}
+seq([[55,'55'],[59,'59 61'],[65,'65','건물 안으로 들어간다'],[71,'71 73'],[77,'77','사무소에 들어간다'],[87,'87'],[91,'91 93'],[99,'99'],[103,'103 105','','이안 헤일']],111)
+opt(111,'111',[['좋은 아침입니다.',115],['혹시 제가 너무 일찍 왔나요?',118],['조금 더 주무셔도 되는데요.',122]])
+function replies(pairs,to,label){for(let ids of pairs)add(+ids.split(' ')[0],ids,to,label,'이안 헤일')}
+replies(['115 116','118 119 120','122 123 124'],128)
+seq([[128,'128'],[132,'132 136'],[140,'140 144'],[148,'148'],[154,'154 156']],160)
+opt(160,'160 162',[['…저 밑에요?',166],['제가 도와드릴게요.',170],['생각보다 일거리가 많네요.',173]],'이안 헤일')
+replies(['166 167 168','170 171','173 174 175'],179)
+add(179,'179',181,'서류를 정리한다')
+seq([[191,'191 193'],[197,'197 198 199','책상을 살펴본다']],203)
+seq([[211,'211','수첩을 펼친다'],[217,'217','메모 탭을 선택한다'],[223,'223'],[227,'227 228 229'],[231,'231','수첩을 닫는다']],203)
+add(237,'237',243,'포장지를 벗긴다')
+opt(243,'243 245',[['감사합니다. 잘 보관할게요.',249],['이것까지 미리 준비해 두셨어요?',251],['그런데 왜 열쇠가 머그잔 안에…?',253]],'이안 헤일')
+replies(['249','251','253 254 255'],203,'열쇠를 챙긴다')
+add(261,'261 263 264 265',203,'만년필을 돌려준다','이안 헤일')
+add(271,'271 273 275',203,'조사를 마친다','이안 헤일')
+add(293,'293 295',299,'“시계는 아직도 멈춰 있네요.”')
+opt(299,'299 300 301',[['그러고 보니 궁금한 게 하나 있는데요.',307],['수리할 게 많으시네요.',335]],'이안 헤일')
+seq([[307,'307','','조수'],[311,'311 313 315'],[319,'319','','조수 · 면접 당일'],[321,'321'],[323,'323','','조수 · 면접 당일'],[327,'327 329 331','조사를 마친다']],287)
+replies(['335 336 337'],287,'조사를 마친다')
+opt(343,'343 345',[['그런데 주무시고 계셨잖아요.',349],['범인은 알아내셨어요?',351]],'이안 헤일')
+replies(['349','351 352 353'],287,'조사를 마친다')
+add(359,'359 361',365,'','이안 헤일')
+add(365,'365 367',287,'조사를 마친다','이안 헤일')
+add(377,'377 379 381 383',287,'조사를 마친다','이안 헤일')
+add(391,'391 393',397)
+opt(397,'397',[['주로 어떤 사건을 맡으시나요?',401],['제가 잘할 수 있을지 모르겠네요.',404],['오늘부터 바로 일을 시작하나요?',408],['지금은 없습니다.',415]],'이안 헤일')
+replies(['401 402','404 405 406','408 409'],415)
+seq([[415,'415 417 419'],[423,'423 425 427','봉투를 받는다']],442)
+add(444,'444',452,'사진을 살펴본다')
+seq([[466,'466 468 470'],[474,'474 476 478'],[482,'482 484','사진을 조사한다']],486)
+opt(498,'484',[498,499,500,501].map((v,i)=>[lines[v].slice(5,-3),[503,507,509,511][i]]),'이안 헤일')
+replies(['503 504 505','507','509','511 512 513'],517)
+add(517,'517 519',522,'첫 조사 마치기','이안 헤일')
+function btn(t,act,c=''){return '<button class="'+c+'" onclick="'+act+'">'+t+'</button>'}
+function jump(t,n,c=''){return btn(t,'go('+n+')',c)}
+function shell(t){return '<section class=center>'+t+'</section>'}
+function go(n){
+ if(skip){skip();return}
+ let prev=g.at;
+ if(prev===231)g.seen.book=true;
+ if([249,251,253].includes(prev))g.seen.key=true;
+ if([261,271,365,377,327,335,349,351].includes(prev))g.seen[prev]=true;
+ if(prev===365)g.seen.sofa=true;
+ if(n===359&&g.seen.sofa)n=360;if(n===237&&g.seen.key)n=238;if(n===211&&g.seen.book){notebook(0);return}
+ if(prev===486&&n===498)g.seen.child=true;
+ if(n===466)back=false;
+ if(n===474)g.seen.client=true;
+ if(n===452||n===486)g.find='';
+ if(D[prev]?.choices)g.log.push('조수  ·  '+D[prev].choices.find(v=>v[1]===n)?.[0]);
+ if(D[n])g.log.push(D[n].text);
+ if(g.log.length>120)g.log.splice(0,g.log.length-120);
+ g.at=n;marks=false;back=false;zoom=1;store();render();if([181,203,217,442,452,486,522].includes(n))fx(true)
+}
+D[238]={text:'포장지를 벗긴 흰 머그잔이다. 안에 들어 있던 사무소 열쇠는 잘 챙겨 두었다.',to:203,label:'조사를 마친다'};D[360]={text:txt('359 361'),face:'이안 헤일',to:287,label:'조사를 마친다'}
+function start(){modal.close();home=false;g=fresh();store();render()}
+function submitApp(ev){ev.preventDefault();let f=new FormData(ev.target);if(!f.get('first').trim()||!f.get('last').trim()){ev.target.querySelector('small').textContent='성과 이름을 입력해 주세요.';return}
+g.first=f.get('first').trim();g.last=f.get('last').trim();g.gender=f.get('gender');fx();go(26)}
+function title(){app.innerHTML='<section class="title"><div class=crest>H</div><div class="rule en">LONDON · 2027</div><h1>헤일 탐정 사무소</h1><div class=en style="margin:8px 0 37px">HALE DETECTIVE AGENCY</div>'+(g?btn('이어하기','home=false;render()'):'')+btn('새 이야기',g?'restart()':'start()')+btn('환경 설정','settings()')+'<small>첫 출근　·　체험판  0.1</small>'+(canSave?'':'<small>현재 환경에서는 진행 기록을 저장할 수 없어요.</small>')+'</section>'}
+function goal(n){return n<26?'채용 지원서':n<55?'합격 통지':n<87?'2월 8일 월요일 · 런던':n<181?'오전 9시 50분 · 첫 출근':n<203?'책상 위의 서류 정리':n<287?'수첩과 머그잔 확인':n<391?'사무소 둘러보기':n<442?'첫 번째 업무':n<486?'의뢰 내용 확인':n<522?'가족사진 조사':'첫 조사 완료'}
+function render(){
+ clearInterval(typing);skip=null;let n=home?-1:g.at;
+ $('#art').className=n===423?'artcase':'';let art=n>=55&&n<=77?'lane':n===99||n===103?'wake':n===423?'case':'office';
+ $('#art').style.backgroundImage='url('+artUrls[art]+')';
+ app.className=home?'home':n<55||[181,203,442,452,486,522].includes(n)?'inspect':'';
+ window.scrollTo(0,0);if(home){title();return}
+ let hd='<header><div><span class=en>'+(n<442?'PROLOGUE':'CASE 01')+'</span><br>'+goal(n)+'</div><nav>'+(g.log.length?btn('대사록','logbook()'):'')+(g.seen.book?btn('수첩','notebook(0)'):'')+btn('메뉴','settings()')+'</nav></header>'
+ let body=''
+ if(n===0)body='<form class=paper onsubmit="submitApp(event)"><div class=en>HALE DETECTIVE AGENCY</div><h2>채용 지원서</h2><p>사설탐정 조수　·　London, UK</p><p>자료 조사, 사건 기록 및 현장 조사 보조</p><hr><div class=row><label>성<input name=last required maxlength=12 placeholder="성" autocomplete=off></label><label>이름<input name=first required maxlength=16 placeholder="이름" autocomplete=off></label></div><label>성별　<select required name=gender><option value="">선택</option><option>여성</option><option>남성</option></select></label><hr><small>게임에 사용할 가명을 입력하세요. 이 기기에만 저장됩니다.</small><button>지원서 제출　→</button></form>';
+ else if(n===26)body='<section class=paper><div class=en>IAN HALE　 /　 LONDON</div><h2>채용 결과 안내</h2><small>면접을 마치고 며칠 뒤　·　받는 사람　'+esc(g.first+' '+g.last)+'</small><hr>'+[32,34,36,38,40,42].map(i=>'<p>'+lines[i].replace('{이름}',esc(g.first))+'</p>').join('')+'<p><i>Ian Hale</i><br>Hale Detective Agency</p>'+jump('확인',55)+'</section>'
+ else if(n===181)body=piles()
+ else if(n===203)body=desk()
+ else if(n===287)body=shell('<div class="panel"><div class=en>2A　·　HALE</div><h2>사무소 둘러보기</h2><div class=rule>✧</div><div class=things>'+[[293,'현관 쪽 벽시계',g.seen[327]||g.seen[335]],[343,'추리소설',g.seen[349]||g.seen[351]],[359,'가죽 소파',g.seen.sofa],[377,'벽난로',g.seen[377]]].map(([i,t,v])=>jump(t+(v?' ✓':''),i)).join('')+'</div><br><div class=actions>'+jump('내 책상',203)+jump('이안에게 돌아간다',391,'primary')+'</div></div>')
+ else if(n===442)body=shell('<section class=panel><div class="rule en">CASE　01</div><h2 style="font-size:clamp(26px,4vw,40px)">사진을 찍은 사람</h2><i>The One Behind the Camera</i><div style="margin:30px auto;background:linear-gradient(158deg,#e2bb87 49%,#84623e 50%,#c49b6b 51%);color:#442417;padding:36px;width:min(90%,360px);box-shadow:0 6px 22px #0006"><div class=crest style="background:#742b23">01</div></div>'+jump('봉투를 연다',444,'primary')+'</section>')
+ else if(n===452||n===486)body=photo()
+ else if(n===522)body=shell('<div class=panel><div class="rule en">SCENE　01</div><h2>첫 조사를 마쳤습니다</h2><p>다음 장면　·　기억 속의 오빠</p><p class=small>이번 체험판은 에밀리와의 면담 직전까지입니다.</p><br><nav>'+jump('사진 다시 조사하기',486)+btn('타이틀로','home=true;render()')+'</nav></div>')
+ else{
+ let d=D[n],who=d.face||(/이안\*\*/.test(lines[n])?'이안 헤일':'');
+ let extra=[211,237,261,271].includes(n)?'<div class=avatar><svg viewBox="0 0 180 140">'+drawings[[211,237,261,271].indexOf(n)]+'</svg></div>':n===77?'<div class=plaque><b>2A</b><br>HALE DETECTIVE AGENCY</div>':n===217?'<div class=panel>증거　인물　진술　장소　<span class=gold>메모</span></div>':n===223?'<div class=paper>✎　개인 메모<hr>　　　　　　　　　</div>':n===243?'<div class=plaque><svg width="101" height="27" viewBox="0 0 110 28"><circle cx="15" cy="14" r="11" stroke="#48321b" stroke-width="5" fill="none"/><path d="M26 14H96m-5 0v12m-13-12v8" stroke="#48321b" stroke-width="6"/></svg>　2A</div>':n===293||n>=319&&n<=323?'<div style="font:84px Georgia;border-radius:50%;color:#efe4cb;display:inline-block;background:#302019;border:5px double #bd9b66;padding:10px">◷</div>':'';
+ body=(extra?shell(extra):'')+'<section class=bottom style="'+(extra?'padding-top:20px':'')+'">'+(d.choices?'<div class=opts>'+d.choices.map(([t,i])=>jump(t,i)).join('')+'</div>':'')+'<div class="box '+(d.choices?'':'talk')+'" '+(d.choices?'':'role=button tabindex=0 onclick="go('+d.to+')"')+'>'+(who?'<span class=name>'+who+'</span>':'')+'<div id=words style="white-space:pre-line"></div>'+(d.choices?'':'<span class=next>'+(d.label||'다음')+'　▾</span>')+'</div></section>'
+ }
+ app.innerHTML=hd+body;
+ let words=$('#words');if(words){if($('.bottom').getBoundingClientRect().bottom>innerHeight)window.scrollTo(0,document.documentElement.scrollHeight);let t=D[n].text.replace(/^> /,'');words.textContent=t;
+ if(!fast&&!D[n].choices){words.style.minHeight=words.offsetHeight+'px';words.textContent='';let i=0;skip=()=>{clearInterval(typing);words.textContent=t;skip=null};typing=setInterval(()=>{words.textContent=t.slice(0,++i);if(i>=t.length)skip()},25)}}
+}
+function piles(){
+ let k=g.piles.filter(Boolean).length;
+ return shell('<div class=panel><h2>서류 정리　'+k+' / 3</h2><p class=small>서류와 빈자리를 차례로 누르거나, 서류를 끌어 옮기세요.</p></div><div class="desk grid">'+[1,2,3].map(i=>g.piles.includes(i)?'<div></div>':'<button data-file="'+i+'" class="file '+(g.sel===i?'on':'')+'" onclick="pick('+i+')">FILE<br>0'+i+'</button>').join('')+g.piles.map((v,i)=>v?'<button class=file disabled>✓　0'+v+'</button>':'<button class=slot data-slot="'+i+'" onclick="place('+i+')">빈자리</button>').join('')+'</div><span id=tip>'+(g.sel?'옮길 빈자리를 골라 주세요.':'')+'</span>')
+}
+function pick(i){g.sel=g.sel===i?0:i;store();render()}
+function place(i){if(!g.sel){$('#tip').textContent='먼저 서류를 골라 주세요.';return}g.piles[i]=g.sel;g.sel=0;fx();if(g.piles.every(Boolean))go(191);else{store();render()}}
+let drag;
+app.onpointerdown=e=>{if(e.target.dataset.file)drag={i:+e.target.dataset.file,x:e.clientX,y:e.clientY}}
+app.onpointermove=e=>{if(drag&&Math.hypot(drag.x-e.clientX,drag.y-e.clientY)>9){let el=$('[data-file="'+drag.i+'"]');if(el){el.style.cssText='pointer-events:none;z-index:8;transform:translate('+(e.clientX-drag.x)+'px,'+(e.clientY-drag.y)+'px)';drag.moved=true}}}
+app.onpointercancel=()=>{if(drag){drag=null;render()}}
+app.onpointerup=e=>{let d=drag;drag=null;if(!d?.moved)return;let slot=document.elementFromPoint(e.clientX,e.clientY)?.dataset.slot;g.sel=d.i;slot!==undefined?place(+slot):render()}
+const drawings=[
+'<rect x="42" y="9" rx="8" width="104" height="123" fill="#c5ad7e"/><rect x="39" y="6" rx="7" width="106" height="122" fill="#203a30" stroke="#151819" stroke-width="4"/><path d="M52 9V126M62 16H135V117H62Z" fill="none" stroke="#b89158"/><path fill="#a37b44" d="M120 61h30v21h-30z"/><text x="98" y="72" font-size="24" text-anchor="middle" fill="#dcb875">H</text>',
+'<path d="M120 45Q185 33 151 83L120 99" fill="none" stroke="#d8d2c4" stroke-width="13"/><path d="M34 30L44 109Q85 143 128 109L138 30" fill="#eee8d7"/><ellipse cx="86" cy="32" rx="52" ry="18" fill="#958f83" stroke="#fff8ea" stroke-width="6"/><path d="M96 24l43 21-25 43-42-20Z" fill="#d5b46a"/><text x="104" y="63" fill="#543a22">£ 6</text>',
+'<g transform="rotate(32 90 70)"><rect x="80" y="4" width="18" height="108" rx="7" fill="#1a1919" stroke="#998f80"/><path d="M81 108l8 25 8-25Z" fill="#ebe3c5"/><path d="M81 39h17M85 10v23" stroke="silver" stroke-width="3"/></g>',
+'<g transform="rotate(-29 90 70)"><path d="M70 114V20M102 110V8" stroke="#e5ad4e" stroke-width="12"/><path d="M64 114l6 18 6-18M96 110l6 18 6-18" fill="#efcea0"/><path d="M70 130v4M102 126v4" stroke="#211c18" stroke-width="4"/></g>']
+function desk(){let s=g.seen,k=+!!s.book + +!!s.key;return shell('<div class=panel><h2>가죽 수첩과 머그잔 확인　'+k+'/2</h2>'+btn('⌕　'+(marks?'표시 끄기':'조사 위치 보기'),'marks=!marks;render()')+'</div><div class="desk things '+(marks?'marked':'')+'">'+['가죽 수첩','머그잔','만년필','연필'].map((v,i)=>'<button class=thing aria-label="'+v+'" onclick="go('+[211,237,261,271][i]+')"><svg aria-hidden=true viewBox="0 0 180 140">'+drawings[i]+'</svg><span class=tag>'+(marks?v:'')+([s.book,s.key,s[261],s[271]][i]?' ✓':'')+'</span></button>').join('')+'</div>'+(k===2?'<nav>'+jump('사무소를 둘러본다',287)+jump('이안에게 돌아간다',391,'primary')+'</nav>':''))
+}
+function view(front,hot=false){
+let h=hot?[[0,30,13,22],[0,72,27,22],[1,50,56,22],[2,38,84,17],[2,63,84,17]].map(([i,x,y,w])=>'<button aria-label="'+['부모님의 얼굴','아이의 얼굴','맞잡은 손'][i]+'" class=spot style="left:'+(x-w/2)+'%;top:'+(y-w*.75)+'%;width:'+w+'%;height:'+w*1.5+'%" onclick="find('+i+')"></button>').join(''):''
+return '<div class="viewer '+(marks?'marked':'')+'">'+(front?'<div class=photo style="width:'+zoom*100+'%;cursor:'+(zoom>1?'grab':'default')+'">'+h+'</div>':'<div class="photo back">이 사진을 찍은 사람을 찾아 주세요.</div>')+'</div>'}
+function find(i){g.seen['f'+i]=1;g.find=lines[490+i].split('　')[1];store();$('#obs').textContent=g.find;$('#discuss').hidden=!g.seen.f1}
+function flip(){back=!back;zoom=1;if(back){g.seen.photo=true;store()}fx();render()}
+let grab;
+app.addEventListener('pointerdown',e=>{if(zoom===2&&e.target.closest('.photo')&&e.pointerType==='mouse'){let v=$('.viewer');grab=[e.clientX+v.scrollLeft,e.clientY+v.scrollTop,e.clientX,e.clientY];e.preventDefault()}})
+let block=false;
+document.addEventListener('pointermove',e=>{if(grab&&Math.hypot(e.clientX-grab[2],e.clientY-grab[3])>5){block=true;let v=$('.viewer');if(v)v.scrollTo(grab[0]-e.clientX,grab[1]-e.clientY)}})
+document.addEventListener('pointerup',()=>{grab=null;setTimeout(()=>block=false,0)})
+app.addEventListener('click',e=>{if(block&&e.target.closest('.photo')){e.stopPropagation();e.preventDefault()}},true)
+function enlarge(){zoom=zoom===1?2:1;render();let v=$('.viewer');v.scrollLeft=(v.scrollWidth-v.clientWidth)/2;v.scrollTop=(v.scrollHeight-v.clientHeight)/2}
+function photo(){let hot=g.at===486;return shell('<div class=panel><span class=gold>1988년 여름　·　런던</span><div id=obs>'+(back?'사진 뒷면':hot?(g.find||'사진에서 살펴볼 곳을 눌러 보세요.'):back?'사진 뒷면':lines[452])+'</div></div>'+view(!back,hot)+'<nav>'+(!back?btn(zoom===1?'확대한다':'원래 크기','enlarge()'):'')+btn(back?'앞면 보기':'뒤집는다','flip()')+(hot?btn(marks?'표시 끄기':'⌕ 조사 위치','marks=!marks;render()'):'')+'</nav><div style="margin-top:10px" id=discuss '+((hot?g.seen.f1:g.seen.photo)?'':'hidden')+'>'+jump(hot?'이안과 대화한다':'이안에게 건넨다',hot?498:466,'primary')+'</div>')}
+function popup(t,b){modal.innerHTML='<div class=row><h3>'+t+'</h3>'+btn('닫기','modal.close()')+'</div>'+b;if(!modal.open)modal.showModal();modal.scrollTop=0}
+function logbook(){popup('대사록',g.log.map(x=>'<p>'+esc(x).replaceAll('\n','<br>')+'</p>').join(''));modal.scrollTop=modal.scrollHeight}
+function notebook(i){
+ tab=i;let s=g.seen,items=[
+ [0,s.key,'2A 열쇠','흰 머그잔에 들어 있던 사무소 열쇠.'],[0,s.photo,'가족사진 · 1988년 여름','이 사진을 찍은 사람을 찾아 주세요.'],[1,true,'이안 헤일','헤일 탐정 사무소의 사설탐정.'],[1,s.client,'에밀리 터너','의뢰인. 사진 가운데 서 있는 아이.'],[2,s.client,'이안 헤일','의뢰인이 부모님의 유품을 정리하다 사진을 발견했다.'],[3,true,'헤일 탐정 사무소','런던 · 제본소 위층 2A'],...[0,1,2].map(j=>[0,s['f'+j],['부모님의 얼굴','아이의 얼굴','맞잡은 손'][j],lines[490+j].split('　')[1]])]
+ let cards=items.map(([cat,ok,h,t],j)=>ok&&(cat===i||i===5&&g.fav[j])?'<p>'+btn(g.fav[j]?'★':'☆','favorite('+j+')')+'　'+h+'<br>'+t+(j===1?'<span style="display:block;background:url(assets/images/photo.webp) center/cover;aspect-ratio:1.5;margin-top:12px"></span>':'')+'</p>':'').join('')
+ popup('가죽 수첩','<nav>'+['증거','인물','진술','장소','메모','★'].map((v,j)=>btn(v,'notebook('+j+')',i===j?'on':'')).join('')+'</nav>'+(i===4?'<textarea maxlength=2500 placeholder="기록하고 싶은 내용을 남겨 보세요." oninput="g.note=this.value;store()">'+esc(g.note)+'</textarea><small>입력한 메모는 자동으로 저장됩니다.</small>':cards||'<p>아직 기록이 없습니다.</p>'))
+}
+function favorite(j){g.fav[j]=!g.fav[j];store();notebook(tab)}
+function restart(){popup('새 이야기','<p>이전 진행 기록과 개인 메모가 지워집니다. 처음부터 시작할까요?</p><nav>'+btn('취소','modal.close()')+btn('처음부터','start()')+'</nav>')}
+function settings(){popup('메뉴','<p>헤일 탐정 사무소　·　STEP 06</p><nav>'+btn('글자 출력　'+(fast?'즉시':'차례로'),'fast=!fast;if(skip)skip();store();settings()')+btn('종이 효과음　'+(muted?'꺼짐':'켜짐'),'muted=!muted;store();settings()')+'</nav>'+(home?'':'<nav>'+btn('저장 후 타이틀','store();modal.close();home=true;render()')+btn('처음부터','restart()')+'</nav>')+'<p class=small>'+(canSave?'진행 상황을 이 브라우저에 자동 저장합니다.':'저장이 제한된 환경입니다. 창을 닫으면 진행이 사라집니다.')+'<br>화면의 대화창을 누르거나 Enter 키로 다음 내용을 읽습니다. 글자가 나오는 중에는 한 번 눌러 문장을 완성합니다.</p><p class=small>프롤로그와 CASE 01 첫 사진 조사까지의 개발용 체험판입니다. 이미지와 효과음은 임시 자료입니다.</p>')}
+document.onkeydown=e=>{if(modal.open||e.repeat||home||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(['Enter',' '].includes(e.key)&&$('.talk')){e.preventDefault();$('.talk').click()}}
+render()
