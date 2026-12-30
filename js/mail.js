@@ -27,48 +27,38 @@ function resultMail(first,last){
  '<div class="mail-signature"><strong>Ian Hale</strong><br>Hale Detective Agency</div>'+jump('확인',55)+'</div></section>'
 }
 
-// Commit the next scene immediately so a reload during delivery resumes in the inbox.
 function sendMailScene(openInbox){
  if(app.inert)return
  const form=app.querySelector('form.mail')
- if(!form||!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){
-  openInbox()
-  return
- }
- const bounds=form.getBoundingClientRect()
- const sent=form.cloneNode(true)
- sent.inert=true
- sent.querySelector('select').value=form.querySelector('select').value
- Object.assign(sent.style,{position:'fixed',left:bounds.left+'px',top:bounds.top+'px',width:bounds.width+'px',margin:'0',zIndex:'1001',pointerEvents:'none'})
  const veil=document.createElement('button')
  veil.type='button'
  veil.className='mail-passage'
- veil.setAttribute('aria-label','면접을 마치고 며칠 뒤 · 전환 건너뛰기')
- veil.innerHTML='<span>면접을 마치고 며칠 뒤</span>'
- openInbox()
- const incoming=app.querySelector('section.mail')
- if(!incoming)return
+ veil.innerHTML='<span>면접을 마치고 며칠 뒤</span><strong><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>새 메일 열기</strong>'
+ const motion=Element.prototype.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  app.inert=true
- document.body.append(veil,sent)
- const effects=[]
+ document.body.append(veil)
+ veil.focus({preventScroll:true})
  function play(el,frames,duration,delay=0){
-  effects.push(el.animate(frames,{duration,delay,fill:'both',easing:'ease-in-out'}))
+  if(motion&&el)return el.animate(frames,{duration,delay,fill:'both',easing:'ease-in-out'})
  }
- function finish(){
-  effects.forEach(effect=>effect.cancel())
-  veil.remove()
-  sent.remove()
-  app.inert=false
+ veil.onclick=()=>{
+  veil.onclick=null
+  openInbox()
+  const incoming=app.querySelector('section.mail')
+  const finish=()=>{
+   veil.remove()
+   app.inert=false
+   incoming?.querySelector('button')?.focus({preventScroll:true})
+  }
+  if(!motion)return finish()
+  play(veil,[{opacity:1},{opacity:0}],320)
+  const arrival=play(incoming,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],410)
+  if(arrival)arrival.finished.then(finish,finish)
+  else finish()
  }
- veil.onclick=finish
- try{
-  veil.focus({preventScroll:true})
-  play(sent.querySelector('button svg'),[{transform:'none'},{transform:'translate(36px,-10px)',opacity:0}],210)
-  play(sent,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-32px) scale(.96)'}],350,80)
-  play(veil,[{opacity:0},{opacity:1,offset:.23},{opacity:1,offset:.74},{opacity:0}],1740)
-  play(veil.firstChild,[{opacity:0},{opacity:1,offset:.18},{opacity:1,offset:.8},{opacity:0}],1070,340)
-  play(app.querySelector('header'),[{opacity:0},{opacity:1}],340,1330)
-  play(incoming,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],410,1330)
-  effects.at(-1).finished.then(finish,()=>{})
- }catch{finish()}
+ play(form.querySelector('button svg'),[{transform:'none'},{transform:'translate(36px,-10px)',opacity:0}],210)
+ play(form,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-32px) scale(.96)'}],350,80)
+ play(veil,[{opacity:0},{opacity:1}],430)
+ play(veil.firstChild,[{opacity:0},{opacity:1}],300,330)
+ play(veil.lastChild,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],250,610)
 }

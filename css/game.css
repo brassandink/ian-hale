@@ -364,3 +364,6 @@ button.mail-passage,button.mail-passage:is(:hover,:focus-visible,:active){
 }
 .mail-passage span{display:flex;align-items:center;gap:14px}
 .mail-passage span:before,.mail-passage span:after{content:"";width:9vw;max-width:64px;height:1px;background:#d6b36faa}
+button.mail-passage{align-content:center;gap:32px}
+.mail-passage strong{display:flex;gap:10px;align-items:center;padding:12px 26px;color:#f3d79c;border:1px solid #cca563;background:#151517;font:15px "Gowun Batang",serif;letter-spacing:0}
+.mail-passage:focus-visible strong{outline:1px solid #cca563;outline-offset:4px}
