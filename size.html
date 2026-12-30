@@ -1,0 +1,61 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>헤일 탐정 사무소 · 대화 글자 크기 비교</title>
+<link rel="stylesheet" href="./css/game.css?v=07">
+<style>
+html,body{height:auto;overflow:auto}
+body{background:#101919;font:14px/1.5 system-ui,sans-serif}
+main{margin:auto;max-width:740px;padding:16px 15px 30px}
+section{padding:4px 0 16px;text-align:center}
+h1{font:700 32px/1.6 "Nanum Myeongjo",serif;letter-spacing:-1px}
+nav{flex-wrap:nowrap;margin:7px 0 10px}
+nav button{transition:none;flex:1;min-width:0;padding:5px 1px;font-size:14px;color:#f5dfb6;background:#1a302b}
+button[aria-pressed=true]{background:#e2c58f;color:#201711}
+.preview{padding:22px 0 0;background:linear-gradient(#15131363,#10171829),url(assets/images/office.webp) center/cover}
+.opts{width:92%}
+.opts button{cursor:default;opacity:1;color:#fff4da}
+.box{min-height:175px;padding:25px 19px 15px}
+#words{white-space:pre-line;font-size:var(--body-size,15px)}
+footer{display:flex;margin-top:14px;align-items:center;gap:6px;color:#e3d1af;font-size:13px}
+a{color:#f0ce92}
+</style>
+<main>
+<section><h1>헤일 탐정 사무소</h1>
+<label>본문 / 선택지 크기 (px)</label>
+<nav aria-label="본문과 선택지 크기"><button>A　15 / 14</button><button>B　15 / 15</button><button>C　14 / 14</button></nav>
+<label>고운돋움 이름표 · 16px</label>
+<nav aria-label="이름표 굵기"><button>기본</button><button>살짝 굵게</button><button>한 단계 더</button></nav>
+</section>
+<div class="preview"><div class="opts"></div><div class="box"><span class="name">이안 헤일</span><div id="words"></div></div></div>
+<footer><button id="swap">다른 장면</button><a href="./?v=07">게임으로</a></footer>
+<p class="small">비교용 화면이라 게임 진행과 저장 기록에는 영향이 없어요.</p>
+</main>
+<script src="js/glow.js?v=06"></script><script src="js/story.js"></script>
+<script>
+const root=document.documentElement.style;
+document.querySelectorAll('nav').forEach((nav,k)=>{
+ const buttons=[...nav.children];
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  buttons.forEach(t=>t.setAttribute('aria-pressed',t===b));
+  if(k)root.setProperty('--ink',[0,.25,.45][i]+'px');
+  else{
+   root.setProperty('--body-size',i===2?'14px':'15px');
+   root.setProperty('--choice-size',i===1?'15px':'14px');
+  }
+ });
+ buttons[k].onclick();
+});
+const scenes=[
+ [[299,300,301],['그러고 보니 궁금한 게 하나 있는데요.','수리할 게 많으시네요.']],
+ [[160,162],['…저 밑에요?','제가 도와드릴게요.','생각보다 일거리가 많네요.']],
+ [[397],['주로 어떤 사건을 맡으시나요?','제가 잘할 수 있을지 모르겠네요.','오늘부터 바로 일을 시작하나요?','지금은 없습니다.']]
+];
+let n=0;
+function show(){
+ const [ids,choices]=scenes[n];
+ document.querySelector('#words').textContent=ids.map(id=>lines[id].replace(/^\*\*이안\*\*　/,'')).join('\n');
+ document.querySelector('.opts').innerHTML=choices.map(t=>'<button disabled>'+t+'</button>').join('');
+}
+document.querySelector('#swap').onclick=()=>{n=(n+1)%scenes.length;show()};
+show();
+</script></html>

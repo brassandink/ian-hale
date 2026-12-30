@@ -223,3 +223,8 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid #f4cd84;outli
 html,body,body *{-webkit-tap-highlight-color:rgba(0,0,0,0)!important}
 .talk,.talk *{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .talk:focus:not(:focus-visible){outline-color:#b59a6259}
+@font-face{font-family:"Gowun Dodum";src:url("../assets/type/study-2.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Nanum Myeongjo";src:url("../assets/type/study-1.woff") format("woff");font-weight:700;font-display:swap}
+.name{font:400 16px/1.6 "Gowun Dodum",sans-serif;letter-spacing:0;-webkit-text-stroke:var(--ink,.25px) currentColor}
+.opts button{font:400 var(--choice-size,14px)/1.6 "Gowun Batang",serif;letter-spacing:0;min-height:44px}
+.title h1,.break-card h2{font:700 32px/1.6 "Nanum Myeongjo",serif;letter-spacing:-1px;font-synthesis:none}

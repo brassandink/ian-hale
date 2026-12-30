@@ -68,7 +68,7 @@ D[238]={text:'포장지를 벗긴 흰 머그잔이다. 안에 들어 있던 사�
 function start(){modal.close();home=false;g=fresh();store();render()}
 function submitApp(ev){ev.preventDefault();let f=new FormData(ev.target);if(!f.get('first').trim()||!f.get('last').trim()){ev.target.querySelector('small').textContent='성과 이름을 입력해 주세요.';return}
 g.first=f.get('first').trim();g.last=f.get('last').trim();g.gender=f.get('gender');fx();go(26)}
-function title(){app.innerHTML='<section class="title"><div class=crest>H</div><div class="rule en">LONDON · 2027</div><h1>헤일 탐정 사무소</h1><div class=en style="margin:8px 0 37px">HALE DETECTIVE AGENCY</div>'+(g?btn('이어하기','home=false;render()'):'')+btn('새 이야기',g?'restart()':'start()')+btn('환경 설정','settings()')+'<small>첫 출근　·　체험판  0.6</small>'+(canSave?'':'<small>현재 환경에서는 진행 기록을 저장할 수 없어요.</small>')+'</section>'}
+function title(){app.innerHTML='<section class="title"><div class=crest>H</div><div class="rule en">LONDON · 2027</div><h1>헤일 탐정 사무소</h1><div class=en style="margin:8px 0 37px">HALE DETECTIVE AGENCY</div>'+(g?btn('이어하기','home=false;render()'):'')+btn('새 이야기',g?'restart()':'start()')+btn('환경 설정','settings()')+'<small>첫 출근　·　체험판  0.7</small>'+(canSave?'':'<small>현재 환경에서는 진행 기록을 저장할 수 없어요.</small>')+'</section>'}
 function goal(n){return n<26?'채용 지원서':n<55?'합격 통지':n<87?'2월 8일 월요일 · 런던':n<181?'오전 9시 50분 · 첫 출근':n<203?'책상 위의 서류 정리':n<287?'수첩과 머그잔 확인':n<391?'사무소 둘러보기':n<442?'첫 번째 업무':n<486?'의뢰 내용 확인':n<522?'가족사진 조사':'첫 조사 완료'}
 function render(){
  drag=null;
