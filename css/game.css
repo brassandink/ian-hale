@@ -356,3 +356,11 @@ body[data-tone=ink]{
 .mail :is(input,select):focus{outline:2px solid #977033;outline-offset:1px}
 .mail button{display:flex;align-items:center;justify-content:center;margin-top:14px;width:100%;background:#202327;color:white;border:0;border-radius:4px;font:500 14px system-ui,sans-serif}
 .mail button:is(:hover,:focus-visible){background:#36393e;outline:2px solid #c09d61}
+
+button.mail-passage,button.mail-passage:is(:hover,:focus-visible,:active){
+ position:fixed;inset:0;width:100%;height:100%;display:grid;place-items:center;
+ border:0;outline:0;background:#0c0e10f5;color:#eee3cd;z-index:1000;
+ font:var(--reading,16px)/1.8 "Gowun Batang",serif;letter-spacing:.06em
+}
+.mail-passage span{display:flex;align-items:center;gap:14px}
+.mail-passage span:before,.mail-passage span:after{content:"";width:9vw;max-width:64px;height:1px;background:#d6b36faa}

@@ -1,17 +1,17 @@
 <!doctype html><html lang="ko">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>헤일 탐정 사무소 · 메일 미리보기</title>
-<link rel="stylesheet" href="./css/game.css?v=12">
+<link rel="stylesheet" href="./css/game.css?v=13">
 <style>header a{color:#f4e1be;font-size:13px}header button[aria-pressed=true]{color:#fff;border-bottom:2px solid #d6b36f!important}</style>
 <body data-tone="ink"><div id="art" style="background-image:url(assets/images/office.webp)"></div><div id="veil"></div>
-<main id="app" class="inspect"><header><div>미리보기<br><a href="./?v=12">게임으로</a></div><nav><button onclick="show(false)">지원 메일</button><button onclick="show(true)">합격 메일</button></nav></header></main>
-<script src="./js/story.js"></script><script src="./js/mail.js?v=12"></script>
+<main id="app" class="inspect"><header><div>미리보기<br><a href="./?v=13">게임으로</a></div><nav><button onclick="show(false)">지원 메일</button><button onclick="show(true)">합격 메일</button></nav></header></main>
+<script src="./js/story.js"></script><script src="./js/mail.js?v=13"></script>
 <script>
 const app=document.querySelector('#app')
 let first='린',last='강',gender='여성'
 function esc(t){const el=document.createElement('div');el.textContent=t;return el.innerHTML}
 function jump(){return '<button onclick="show(false)">지원 메일로 돌아가기</button>'}
-function submitApp(e){e.preventDefault();show(true)}
+function submitApp(e){e.preventDefault();sendMailScene(()=>show(true))}
 function show(inbox){
  const form=document.querySelector('form')
  if(form){first=form.elements.first.value.trim()||first;last=form.elements.last.value.trim()||last;gender=form.elements.gender.value||gender}
