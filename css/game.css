@@ -217,3 +217,9 @@ button:active{transform:none}
 button,[role=button],a{-webkit-tap-highlight-color:transparent}
 button,[role=button]{-webkit-user-select:none;user-select:none}
 button:focus-visible,[role=button]:focus-visible{outline:2px solid #f4cd84;outline-offset:2px}
+
+@font-face{font-family:"Gowun Batang";src:url("../assets/type/gowun04.woff") format("woff");font-weight:400;font-display:swap}
+#words,#obs{font:400 15px/1.85 "Gowun Batang",serif;letter-spacing:0;text-shadow:none}
+html,body,body *{-webkit-tap-highlight-color:rgba(0,0,0,0)!important}
+.talk,.talk *{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.talk:focus:not(:focus-visible){outline-color:#b59a6259}
