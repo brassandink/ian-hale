@@ -3,9 +3,34 @@ const landingPreview=new URLSearchParams(location.search).get('preview')==='land
 const artUrls={"office": "assets/images/office.webp", "wake": "assets/images/wake.webp", "lane": "assets/images/lane.webp", "photo": "assets/images/photo.webp", "case": "assets/images/case.webp"};
 const $=s=>document.querySelector(s), app=$('#app'),modal=$('#modal'),key='hale06.v1',D={};
 let g,home=true,zoom=1,marks=false,back=false,tab=0,typing,skip,muted=false,fast=false,canSave=true,ctx;
+const wakePreview=new URLSearchParams(location.search).get('preview')==='wake'
+const wakeLayer=document.getElementById('wake-scene')
+const wakeImage=wakeLayer.querySelector('img')
+let showingWake=false
+function fitWake(){
+ if(!showingWake)return
+ const top=app.querySelector('header').getBoundingClientRect().bottom
+ const bottom=app.querySelector('.box').getBoundingClientRect().top
+ wakeLayer.style.setProperty('--wake-y',(top+bottom)/2+'px')
+ wakeLayer.style.setProperty('--wake-h',Math.max(0,bottom-top)+'px')
+}
+function updateWake(n){
+ showingWake=n===99||n===103
+ if(!showingWake)wakeLayer.classList.remove('visible')
+ if((n===87||n===91||showingWake)&&!wakeImage.hasAttribute('src'))wakeImage.src=artUrls.wake
+ wakeLayer.setAttribute('aria-hidden',String(!showingWake))
+}
+function revealWake(){
+ if(!showingWake)return
+ fitWake()
+ if(wakeImage.naturalWidth)wakeLayer.classList.add('visible')
+}
+wakeImage.addEventListener('load',revealWake)
+window.addEventListener('resize',fitWake)
+document.fonts.ready.then(fitWake)
 function esc(t){return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 function fresh(){return {at:0,log:[],seen:{},fav:{},note:'',piles:[0,0,0],sel:0,history:{}}}
-function store(){if(landingPreview)return;try{localStorage.setItem(key,JSON.stringify({g,fast,muted}))}catch{canSave=false}}
+function store(){if(landingPreview||wakePreview)return;try{localStorage.setItem(key,JSON.stringify({g,fast,muted}))}catch{canSave=false}}
 try{let a=JSON.parse(localStorage.getItem(key));if(a){({g,fast,muted}=a)}}catch{canSave=false}
 function fx(long=false){if(muted)return;try{ctx??=new AudioContext();if(ctx.state=='suspended')ctx.resume();let n=ctx.createBuffer(1,ctx.sampleRate*(long?.32:.11),ctx.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*.115*(1-i/a.length)**2;let node=ctx.createBufferSource(),f=ctx.createBiquadFilter();f.frequency.value=long?900:1700;node.buffer=n;node.connect(f).connect(ctx.destination);node.start()}catch{}}
 function txt(ids){return ids.split(' ').map(i=>lines[i].replace(/^\*\*([①-④] )?(이안|조수)\*\*　/,'').replaceAll('**','')).join('\n')}
@@ -49,7 +74,7 @@ function btn(t,act,c=''){return '<button class="'+c+'" onclick="'+act+'">'+t+'</
 function jump(t,n,c=''){return btn(t,'go('+n+')',c)}
 function shell(t){return '<section class=center>'+t+'</section>'}
 function go(n){
- if(landingPreview&&n===87){location.href="./?v=18";return}
+ if(landingPreview&&n===87){location.href="./?v=19";return}
  if(skip){skip();return}
  let prev=g.at;
  if(prev===231)g.seen.book=true;
@@ -70,13 +95,14 @@ D[238]={text:'포장지를 벗긴 흰 머그잔이다. 안에 들어 있던 사�
 function start(){modal.close();home=false;g=fresh();store();render()}
 function submitApp(ev){ev.preventDefault();let f=new FormData(ev.target);if(!f.get('first').trim()||!f.get('last').trim()){ev.target.querySelector('small').textContent='성과 이름을 입력해 주세요.';return}
 g.first=f.get('first').trim();g.last=f.get('last').trim();g.gender=f.get('gender');fx();sendMailScene(()=>go(26))}
-function title(){app.innerHTML='<section class="title"><div class=crest>H</div><div class="rule en">LONDON · 2027</div><h1>헤일 탐정 사무소</h1><div class=en style="margin:8px 0 37px">HALE DETECTIVE AGENCY</div>'+(g?btn('이어하기','home=false;render()'):'')+btn('새 이야기',g?'restart()':'start()')+btn('환경 설정','settings()')+'<small>첫 출근　·　체험판  0.18</small>'+(canSave?'':'<small>현재 환경에서는 진행 기록을 저장할 수 없어요.</small>')+'</section>'}
+function title(){app.innerHTML='<section class="title"><div class=crest>H</div><div class="rule en">LONDON · 2027</div><h1>헤일 탐정 사무소</h1><div class=en style="margin:8px 0 37px">HALE DETECTIVE AGENCY</div>'+(g?btn('이어하기','home=false;render()'):'')+btn('새 이야기',g?'restart()':'start()')+btn('환경 설정','settings()')+'<small>첫 출근　·　체험판  0.19</small>'+(canSave?'':'<small>현재 환경에서는 진행 기록을 저장할 수 없어요.</small>')+'</section>'}
 function goal(n){return n<26?'채용 지원서':n<55?'받은 편지함':n<87?'2월 8일 월요일 · 런던':n<181?'오전 9시 50분 · 첫 출근':n<203?'책상 위의 서류 정리':n<287?'수첩과 머그잔 확인':n<391?'사무소 둘러보기':n<442?'첫 번째 업무':n<486?'의뢰 내용 확인':n<522?'가족사진 조사':'첫 조사 완료'}
 function render(showFiled=false){
  if(!home && g.at===181 && g.piles.every(Boolean) && !showFiled){go(191);return}
  drag=null;
  clearInterval(typing);skip=null;let n=home?-1:g.at;
- $('#art').className=n===423?'artcase':'';let art=n>=55&&n<=77?'lane':n===99||n===103?'wake':n===423?'case':'office';
+ updateWake(n)
+ $('#art').className=n===423?'artcase':'';let art=n>=55&&n<=77?'lane':n===423?'case':'office';
  $('#art').style.backgroundImage='url('+artUrls[art]+')';
  app.className=home?'home':n<55||[181,203,442,452,486,522].includes(n)?'inspect':'';
  if(home){title();return}
@@ -85,9 +111,11 @@ function render(showFiled=false){
   return
  }
  let hd='<header><div><span class=en>'+(n<442?'PROLOGUE':'CASE 01')+'</span><br>'+goal(n)+'</div><nav>'+(g.log.length?btn('대사록','logbook()'):'')+(g.seen.book?btn('수첩','notebook(0)'):'')+btn('메뉴','settings()')+'</nav></header>'
- if(landingPreview)hd='<header><div><span class=en>PROLOGUE</span><br>'+goal(n)+'</div><nav>'+btn('계단참','skip=null;go(71)')+'<a href="./?v=18" class="gold">게임으로</a></nav></header>'
+ if(landingPreview)hd='<header><div><span class=en>PROLOGUE</span><br>'+goal(n)+'</div><nav>'+btn('계단참','skip=null;go(71)')+'<a href="./?v=19" class="gold">게임으로</a></nav></header>'
+ if(wakePreview)hd='<header><div><span class=en>PROLOGUE</span><br>첫 출근</div><nav>'+btn('다시 보기','skip=null;go(91)')+'<a href="./?v=19" class="gold">게임으로</a></nav></header>'
  let body=''
- if(n===0)body=applicationMail()
+ if(wakePreview&&n===111)body='<section class="bottom"><div class="box talk" role="button" tabindex="0" onclick="go(91)"><div id="words"></div><span class="next">다시 보기　↻</span></div></section>'
+ else if(n===0)body=applicationMail()
  else if(n===26)body=resultMail(g.first,g.last)
  else if(n===181)body=piles()
  else if(n===203)body=desk()
@@ -106,7 +134,7 @@ function render(showFiled=false){
   (who?'<span class=name>'+who+'</span>':'')+'<div id=words style="white-space:pre-line"></div>'+
   (d.choices||action?'':'<span class=next>다음　▾</span>')+'</div></section>'
  }
- app.innerHTML=hd+body;if(n<55)app.scrollTop=0;
+ app.innerHTML=hd+body;revealWake();if(n<55)app.scrollTop=0;
  if(n===444) $('.bottom').classList.add('enter-case');
  let words=$('#words');if(words){let t=D[n].text.replace(/^> /,'');words.textContent=t;
  if(!fast&&!D[n].choices){
@@ -218,7 +246,7 @@ function setReading(value){
   $('#smaller').disabled=reading===13;
   $('#bigger').disabled=reading===20;
  }
- try{if(!landingPreview)localStorage.setItem('hale.reading',String(reading))}catch{}
+ try{if(!landingPreview&&!wakePreview)localStorage.setItem('hale.reading',String(reading))}catch{}
 }
 try{setReading(localStorage.getItem('hale.reading'))}
 catch{setReading(14)}
@@ -231,7 +259,8 @@ function readingControls(){
  <button onclick="setReading(14)">기본</button></div>
  <div class="reading-sample">“사진 한 장을 보여드리겠습니다.”</div>`
 }
-function settings(){popup('메뉴','<p>헤일 탐정 사무소　·　체험판 0.18</p>'+readingControls()+'<nav>'+btn('글자 출력　'+(fast?'즉시':'차례로'),'fast=!fast;if(skip)skip();store();settings()')+btn('종이 효과음　'+(muted?'꺼짐':'켜짐'),'muted=!muted;store();settings()')+'</nav>'+(home?'':'<nav>'+btn('저장 후 타이틀','store();modal.close();home=true;render()')+btn('처음부터','restart()')+'</nav>')+'<p class=small>'+(canSave?'진행 상황을 이 브라우저에 자동 저장합니다.':'저장이 제한된 환경입니다. 창을 닫으면 진행이 사라집니다.')+'<br>화면의 대화창을 누르거나 Enter 키로 다음 내용을 읽습니다. 글자가 나오는 중에는 한 번 눌러 문장을 완성합니다. 황동색 테두리의 행동 버튼이 나타나면 버튼을 눌러 진행합니다.</p><p class=small>프롤로그와 CASE 01 첫 사진 조사까지의 개발용 체험판입니다. 이미지와 효과음은 임시 자료입니다.</p>')}
+function settings(){popup('메뉴','<p>헤일 탐정 사무소　·　체험판 0.19</p>'+readingControls()+'<nav>'+btn('글자 출력　'+(fast?'즉시':'차례로'),'fast=!fast;if(skip)skip();store();settings()')+btn('종이 효과음　'+(muted?'꺼짐':'켜짐'),'muted=!muted;store();settings()')+'</nav>'+(home?'':'<nav>'+btn('저장 후 타이틀','store();modal.close();home=true;render()')+btn('처음부터','restart()')+'</nav>')+'<p class=small>'+(canSave?'진행 상황을 이 브라우저에 자동 저장합니다.':'저장이 제한된 환경입니다. 창을 닫으면 진행이 사라집니다.')+'<br>화면의 대화창을 누르거나 Enter 키로 다음 내용을 읽습니다. 글자가 나오는 중에는 한 번 눌러 문장을 완성합니다. 황동색 테두리의 행동 버튼이 나타나면 버튼을 눌러 진행합니다.</p><p class=small>프롤로그와 CASE 01 첫 사진 조사까지의 개발용 체험판입니다. 이미지와 효과음은 임시 자료입니다.</p>')}
 document.onkeydown=e=>{if(modal.open||e.repeat||home||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(['Enter',' '].includes(e.key)){const next=$('.talk, .story-action');if(next){e.preventDefault();next.click()}}}
+if(wakePreview){g=fresh();g.at=91;home=false;fast=false}
 if(landingPreview){g=fresh();g.at=71;home=false;fast=true}
 render()
