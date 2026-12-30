@@ -41,7 +41,9 @@ function sendMailScene(openInbox){
  function play(el,frames,duration,delay=0){
   if(motion&&el)return el.animate(frames,{duration,delay,fill:'both',easing:'ease-in-out'})
  }
+ const readyAt=performance.now()+(motion?1300:0)
  veil.onclick=()=>{
+  if(performance.now()<readyAt)return
   veil.onclick=null
   openInbox()
   const incoming=app.querySelector('section.mail')
@@ -59,6 +61,6 @@ function sendMailScene(openInbox){
  play(form.querySelector('button svg'),[{transform:'none'},{transform:'translate(36px,-10px)',opacity:0}],210)
  play(form,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-32px) scale(.96)'}],350,80)
  play(veil,[{opacity:0},{opacity:1}],430)
- play(veil.firstChild,[{opacity:0},{opacity:1}],300,330)
- play(veil.lastChild,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],250,610)
+ play(veil.firstChild,[{opacity:0},{opacity:1}],380,780)
+ play(veil.lastChild,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],320,1300)
 }

@@ -367,3 +367,8 @@ button.mail-passage,button.mail-passage:is(:hover,:focus-visible,:active){
 button.mail-passage{align-content:center;gap:32px}
 .mail-passage strong{display:flex;gap:10px;align-items:center;padding:12px 26px;color:#f3d79c;border:1px solid #cca563;background:#151517;font:15px "Gowun Batang",serif;letter-spacing:0}
 .mail-passage:focus-visible strong{outline:1px solid #cca563;outline-offset:4px}
+
+body:has(.landing-art) #art{filter:blur(4px) brightness(.54)}
+.landing-art{display:block;margin:auto;width:min(88%,460px,43svh);height:auto;aspect-ratio:3/2;border:1px solid #d3b374;outline:1px solid #c8aa6766;outline-offset:4px;box-shadow:0 6px 24px #0009}
+@media(prefers-reduced-motion:no-preference){.landing-art{animation:fade-in .38s ease-out}}
+header nav a.gold{align-self:center;padding:0 6px}
