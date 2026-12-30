@@ -287,3 +287,46 @@ body.large-type .bottom{padding-top:0!important}
  body.large-type #app:has(.opts){display:flex;flex-direction:column;overflow:auto}
  body.large-type .bottom:has(.opts) .box{height:220px;flex:none}
 }
+
+/* Shared ink panels and brass rules */
+body[data-tone=ink]{
+ --brass:#d6b36f;--ivory:#f4ead7;--hairline:#d6b36f63;
+ --sheet:linear-gradient(#101112e8,#0c0e10f7)
+}
+[data-tone=ink] :where(header,.panel,dialog){
+ background:var(--sheet);color:var(--ivory);border:0;border-top:1px solid var(--brass);
+ border-radius:0;outline:0;box-shadow:0 5px 26px #0004
+}
+[data-tone=ink] header{
+ align-items:center;padding:5px 10px;background:linear-gradient(#0c0e10e6,#101112b8);
+ border-top:0;border-bottom:1px solid var(--brass);gap:5px
+}
+[data-tone=ink] header>div{border-left:2px solid var(--brass);padding-left:10px;line-height:1.55;word-break:keep-all}
+[data-tone=ink] header .en{color:#eed198}
+[data-tone=ink] header nav{gap:0}
+[data-tone=ink] :is(header,dialog,.panel,.center nav,:where(#discuss)) button{
+ background:#131518eb;border:0;border-bottom:1px solid var(--hairline);border-radius:0;color:#f2dfba
+}
+[data-tone=ink] #app header nav button{background:transparent;border:0;min-width:44px;padding-inline:10px}
+[data-tone=ink] header nav button+button{position:relative}
+[data-tone=ink] header nav button+button:before{content:'';position:absolute;inset:27% auto 27% 0;width:1px;background:var(--hairline)}
+[data-tone=ink] :is(.panel h2,dialog h3){color:#efd49c}
+[data-tone=ink] dialog{padding:0 clamp(14px,4vw,24px) 18px;background:linear-gradient(#141518fa,#0c0e10fc);scrollbar-width:thin}
+[data-tone=ink] dialog::backdrop{background:#07080aab}
+[data-tone=ink] dialog>.row{position:sticky;top:0;background:#141518;z-index:1;padding:8px 0;border-bottom:1px solid var(--hairline)}
+[data-tone=ink] dialog h3{border-left:2px solid var(--brass);padding-left:10px;font:16px/1.25 "Gowun Dodum",sans-serif}
+[data-tone=ink] dialog p:not(.small){font:var(--reading,14px)/1.85 "Gowun Batang",serif;word-break:keep-all;overflow-wrap:anywhere}
+[data-tone=ink] dialog .small{color:#d4caba;border-bottom:0}
+[data-tone=ink] dialog textarea{background:#101113;color:var(--ivory);border:1px solid var(--hairline);font-size:max(16px,var(--reading));caret-color:var(--brass)}
+[data-tone=ink] .book-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+[data-tone=ink] .book-tabs button{padding:3px 0;font-size:14px}
+[data-tone=ink] :is(header,dialog,.panel,.center nav,#discuss) button:is(:hover,:focus-visible,.on),
+[data-tone=ink] .opts button:hover,[data-tone=ink] button.primary{background:#2b2721!important;border-color:var(--brass);color:#ffe3a9;outline:0}
+[data-tone=ink] :is(header,dialog,.panel,.center nav,#discuss) button:focus-visible{outline:1px solid var(--brass);outline-offset:-2px}
+[data-tone=ink] .tag{background:#0c0e10ed}
+[data-tone=ink] #app.inspect{background:#0c0e10ba}
+@media(max-width:380px){
+ [data-tone=ink] header{padding-inline:6px}
+ [data-tone=ink] header>div{padding-left:6px;font-size:11px}
+ [data-tone=ink] #app header nav button{padding-inline:5px}
+}
