@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>헤일 탐정 사무소 | 서류 정리 미리보기</title>
+
+<link rel="preload" href="./assets/type/gowun04.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="./css/game.css?v=15">
+<link rel="preload" href="./assets/images/files.webp" as="image">
+<body data-tone="ink"><div id="art"></div><div id="veil"></div><main id="app"></main><dialog id="modal"></dialog>
+
+<script src="./js/glow.js?v=06"></script>
+<script src="./js/story.js"></script>
+<style>
+#app:has(.sorting){gap:6px}
+#app:has(.sorting) .center{width:min(100%,545px);margin:auto}
+.sort-title h2{font:18px/1.5 "Gowun Dodum",sans-serif}
+.sort-title h2 span{font:16px Georgia;margin-left:10px;letter-spacing:2px}
+.panel.sort-title{padding:10px 4px}
+.sort-title p,#tip{font:13px/1.6 "Gowun Dodum",sans-serif}
+.sorting.desk{
+ height:clamp(282px,100svh - 242px,540px);max-height:132vw;
+ background:radial-gradient(ellipse at 25% 8%,#f2b87340,transparent 62%),repeating-linear-gradient(1deg,#1e0b081c 0 1px,transparent 1px 5px),repeating-linear-gradient(178deg,#72442e,#603726 6%,#633b29 10%,#502b20 17%,#714331 22%);
+ border:1px solid #9d7047;box-shadow:inset 0 0 58px #210c09d9,0 8px 26px #0008;border-radius:2px;container-type:inline-size
+}
+.sorting .file,.sorting .file:hover,.sorting .file.held{
+ width:38%;height:35%;max-width:none;background:none;border:0;box-shadow:none;filter:drop-shadow(3px 6px 3px #190904b0)
+}
+.sorting .file:before{display:none}
+.sorting .file[data-file="1"]{left:6%;top:11%;--tilt:-21deg}
+.sorting .file[data-file="2"]{right:8%;top:5%;--tilt:15deg;width:40%;height:37%}
+.sorting .file[data-file="3"]{left:34%;top:28%;--tilt:-11deg;height:32%;width:35%}
+.sorting .file.held,.sorting .file.on{z-index:5;filter:drop-shadow(2px 12px 6px #170804bc) drop-shadow(0 0 4px #eabe69aa)}
+.sorting .file.on{outline:1px solid #ffde8a;outline-offset:1px}
+.sorting .file.held{outline:none}
+.sheet{display:block;position:absolute;inset:-4% -11%;pointer-events:none;background:url(../assets/images/files.webp) 0 50% / 300% 100% no-repeat}
+.sheet2{background-position:50% 50%}
+.sheet3{background-position:100% 50%}
+.sorting .tray{width:66%;left:17%;height:25%;bottom:5%;background:linear-gradient(#25150f,#45281d);border:4px solid #67432d;outline:1px solid #b38752;box-shadow:inset 0 5px 16px #0e0604,0 8px 10px #1e0f09b0;transition:box-shadow .15s}
+.sorting .tray span{background:none;border:0;box-shadow:none;bottom:5%;height:125%;width:54%;transform:translateX(calc(var(--level)*20% - 20%)) rotate(calc(var(--level)*9deg - 9deg));filter:drop-shadow(0 -2px 3px #17070499)}
+.sorting .tray>b{background:linear-gradient(90deg,#906538,#efd097,#af854c);color:#362410;width:auto;padding:2px 14px;border:2px ridge #997144;font:600 13px "Gowun Dodum",sans-serif;margin-bottom:1%}
+.sorting .tray:after{content:'';position:absolute;inset:auto -5px -5px;height:36%;background:linear-gradient(#815037,#4c2c1d);border-top:2px solid #b38250}
+.sorting .tray.ready,.sorting .tray:focus-visible{outline:2px solid #f5d187;box-shadow:inset 0 0 22px #dbaf6066,0 0 18px #ffd68c77}
+#app.inspect:has(.sort-title,.sort-finished) .center{animation:none}
+</style>
+<script>
+const $=s=>document.querySelector(s),app=$('#app'),home=false
+let g,ctx,muted=false
+function store(){}
+function go(at){g.at=at;render()}
+function fresh(){return {at:0,log:[],seen:{},fav:{},note:'',piles:[0,0,0],sel:0,history:{}}}
+function fx(long=false){if(muted)return;try{ctx??=new AudioContext();if(ctx.state=='suspended')ctx.resume();let n=ctx.createBuffer(1,ctx.sampleRate*(long?.32:.11),ctx.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*.115*(1-i/a.length)**2;let node=ctx.createBufferSource(),f=ctx.createBiquadFilter();f.frequency.value=long?900:1700;node.buffer=n;node.connect(f).connect(ctx.destination);node.start()}catch{}}
+function btn(t,act,c=''){return '<button class="'+c+'" onclick="'+act+'">'+t+'</button>'}
+function shell(t){return '<section class=center>'+t+'</section>'}
+function render(){
+ drag=null
+ app.className='inspect'
+ $('#art').style.backgroundImage='url(assets/images/office.webp)'
+ let hd=''
+ hd='<header><div><span class=en>PROLOGUE</span><br>서류 정리 미리보기</div><nav>'+btn('다시 하기','resetDesk()')+'<a class=gold href="./?v=15">게임으로</a></nav></header>'
+ let body=piles()
+ if(g.at===191)body=shell('<div class="panel sort-finished"><div class="en gold">3 / 3</div><h2>서류 정리 완료</h2><p>'+lines[191]+'</p><br>'+btn('한 번 더 정리하기','resetDesk()')+'</div>')
+ app.innerHTML=hd+body
+}
+function piles(){
+
+ const filed=g.piles.filter(Boolean),k=filed.length
+ const paper=i=>'<i aria-hidden="true" class="sheet sheet'+i+'"></i>'
+ return shell('<div class="panel sort-title"><h2>서류 정리 <span>'+k+' / 3</span></h2><p class=small>서류 세 묶음을 아래 서류함으로 끌어 놓으세요.</p></div>'+
+ '<div class="desk sorting">'+[1,2,3].filter(i=>!filed.includes(i)).map(i=>
+ '<button aria-label="서류 '+i+'" aria-pressed="'+(g.sel===i)+'" data-file="'+i+'" class="file '+(g.sel===i?'on':'')+'" onclick="pick('+i+')">'+paper(i)+'</button>').join('')+
+ '<button class=tray onclick="place()" aria-label="서류함">'+filed.map((i,j)=>'<span style="--level:'+j+'">'+paper(i)+'</span>').join('')+'<b>서류함</b></button></div>'+
+ '<div class=small role=status id=tip>'+(g.sel?'서류함을 눌러 넣으세요.':'서류와 서류함을 차례로 눌러도 돼요.')+'</div>')
+}
+function resetDesk(){g=fresh();g.at=181;render()}
+function pick(i){g.sel=g.sel===i?0:i;store();render()}
+function place(){
+ if(!g.sel){$('#tip').textContent='먼저 서류를 골라 주세요.';return}
+ let j=g.piles.indexOf(0);
+ if(j<0||g.piles.includes(g.sel))return;
+ g.piles[j]=g.sel;g.sel=0;fx();
+ const complete=g.piles.every(Boolean)
+ if(complete&&matchMedia('(prefers-reduced-motion:reduce)').matches){go(191);return}
+ render()
+ const sheet=$('.tray span:last-of-type')
+ if(sheet&&sheet.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)sheet.animate([{translate:'0 -26px',opacity:.4},{translate:'0 0',opacity:1}],{duration:210,easing:'ease-out'})
+ if(complete){
+  $('#tip').textContent='서류를 모두 정리했습니다.'
+  const board=$('.sorting')
+  setTimeout(()=>{if(board.isConnected)go(191)},510)
+ }
+}
+let drag=null;
+app.addEventListener('pointerdown',e=>{
+ const file=e.target.closest('[data-file]');
+ if(!file||drag||e.button!==0||!e.isPrimary)return;
+ file.setPointerCapture(e.pointerId);
+ drag={file,id:e.pointerId,x:e.clientX,y:e.clientY,tray:$('.tray')};
+});
+function overTray(d,e){
+ const r=d.tray.getBoundingClientRect(), f=d.file.getBoundingClientRect();
+ const inside=(x,y)=>x>=r.left-10&&x<=r.right+10&&y>=r.top-12&&y<=r.bottom+10;
+ return inside(e.clientX,e.clientY)||inside(f.left+f.width/2,f.top+f.height/2);
+}
+app.addEventListener('pointermove',e=>{
+ const d=drag;if(!d||e.pointerId!==d.id)return;
+ let x=e.clientX-d.x,y=e.clientY-d.y;
+ if(!d.moved&&Math.hypot(x,y)<5)return;
+ if(!d.moved)d.file.getAnimations().forEach(a=>a.cancel());d.moved=true;
+ d.file.classList.add('held');
+ d.file.style.transform='translate('+x+'px,'+(y-(e.pointerType==='touch'?20:0))+'px) rotate(-4deg) scale(1.06)';
+ d.tray.classList.toggle('ready',overTray(d,e));
+});
+function endDrag(e){
+ const d=drag;if(!d||e.pointerId!==d.id)return;
+ drag=null;
+ if(!d.moved)return;
+ const ok=e.type==='pointerup'&&overTray(d,e);
+ d.file.classList.remove('held');d.file.style.transform='';d.tray.classList.remove('ready');
+ // A drag may synthesize a click even when the pointer is captured.
+ if(!ok){
+  const copy=d.file.cloneNode(true);d.file.replaceWith(copy)
+  if(copy.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)copy.animate([{transform:'translate('+(e.clientX-d.x)+'px,'+(e.clientY-d.y)+'px) rotate(-4deg)'},{transform:getComputedStyle(copy).transform}],{duration:190,easing:'ease-out'})
+ }
+ if(ok){g.sel=Number(d.file.dataset.file);place()}
+ else if($('#tip')) $('#tip').textContent='서류함 위에서 손을 놓으세요.';
+}
+for(const evt of ['pointerup','pointercancel','lostpointercapture'])app.addEventListener(evt,endDrag);
+
+resetDesk()
+</script></body></html>
