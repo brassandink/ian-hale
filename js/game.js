@@ -68,7 +68,7 @@ D[238]={text:'포장지를 벗긴 흰 머그잔이다. 안에 들어 있던 사�
 function start(){modal.close();home=false;g=fresh();store();render()}
 function submitApp(ev){ev.preventDefault();let f=new FormData(ev.target);if(!f.get('first').trim()||!f.get('last').trim()){ev.target.querySelector('small').textContent='성과 이름을 입력해 주세요.';return}
 g.first=f.get('first').trim();g.last=f.get('last').trim();g.gender=f.get('gender');fx();go(26)}
-function title(){app.innerHTML='<section class="title"><div class=crest>H</div><div class="rule en">LONDON · 2027</div><h1>헤일 탐정 사무소</h1><div class=en style="margin:8px 0 37px">HALE DETECTIVE AGENCY</div>'+(g?btn('이어하기','home=false;render()'):'')+btn('새 이야기',g?'restart()':'start()')+btn('환경 설정','settings()')+'<small>첫 출근　·　체험판  0.9</small>'+(canSave?'':'<small>현재 환경에서는 진행 기록을 저장할 수 없어요.</small>')+'</section>'}
+function title(){app.innerHTML='<section class="title"><div class=crest>H</div><div class="rule en">LONDON · 2027</div><h1>헤일 탐정 사무소</h1><div class=en style="margin:8px 0 37px">HALE DETECTIVE AGENCY</div>'+(g?btn('이어하기','home=false;render()'):'')+btn('새 이야기',g?'restart()':'start()')+btn('환경 설정','settings()')+'<small>첫 출근　·　체험판  0.10</small>'+(canSave?'':'<small>현재 환경에서는 진행 기록을 저장할 수 없어요.</small>')+'</section>'}
 function goal(n){return n<26?'채용 지원서':n<55?'합격 통지':n<87?'2월 8일 월요일 · 런던':n<181?'오전 9시 50분 · 첫 출근':n<203?'책상 위의 서류 정리':n<287?'수첩과 머그잔 확인':n<391?'사무소 둘러보기':n<442?'첫 번째 업무':n<486?'의뢰 내용 확인':n<522?'가족사진 조사':'첫 조사 완료'}
 function render(){
  drag=null;
@@ -180,7 +180,7 @@ app.addEventListener('click',e=>{if(block&&e.target.closest('.photo')){e.stopPro
 function enlarge(){zoom=zoom===1?2:1;render();let v=$('.viewer');v.scrollLeft=(v.scrollWidth-v.clientWidth)/2;v.scrollTop=(v.scrollHeight-v.clientHeight)/2}
 function photo(){let hot=g.at===486;return shell('<div class=panel><span class=gold>1988년 여름　·　런던</span><div id=obs>'+(back?'사진 뒷면':hot?(g.find||'사진에서 살펴볼 곳을 눌러 보세요.'):back?'사진 뒷면':lines[452])+'</div></div>'+view(!back,hot)+'<nav>'+(!back?btn(zoom===1?'확대한다':'원래 크기','enlarge()'):'')+btn(back?'앞면 보기':'뒤집는다','flip()')+(hot?btn(marks?'표시 끄기':'⌕ 조사 위치','marks=!marks;render()'):'')+'</nav><div style="margin-top:10px" id=discuss '+((hot?g.seen.f1:g.seen.photo)?'':'hidden')+'>'+jump(hot?'이안과 대화한다':'이안에게 건넨다',hot?498:466,'primary')+'</div>')}
 function popup(t,b){modal.innerHTML='<div class=row><h3>'+t+'</h3>'+btn('닫기','modal.close()')+'</div>'+b;if(!modal.open)modal.showModal();modal.scrollTop=0}
-function logbook(){popup('대사록',g.log.map(x=>'<p>'+esc(x).replaceAll('\n','<br>')+'</p>').join(''));modal.scrollTop=modal.scrollHeight}
+function logbook(){popup('대사록',g.log.map(x=>'<p class=log-entry>'+esc(x).replaceAll('\n','<br>')+'</p>').join(''));modal.scrollTop=modal.scrollHeight}
 function notebook(i){
  tab=i;let s=g.seen,items=[
  [0,s.key,'2A 열쇠','흰 머그잔에 들어 있던 사무소 열쇠.'],[0,s.photo,'가족사진 · 1988년 여름','이 사진을 찍은 사람을 찾아 주세요.'],[1,true,'이안 헤일','헤일 탐정 사무소의 사설탐정.'],[1,s.client,'에밀리 터너','의뢰인. 사진 가운데 서 있는 아이.'],[2,s.client,'이안 헤일','의뢰인이 부모님의 유품을 정리하다 사진을 발견했다.'],[3,true,'헤일 탐정 사무소','런던 · 제본소 위층 2A'],...[0,1,2].map(j=>[0,s['f'+j],['부모님의 얼굴','아이의 얼굴','맞잡은 손'][j],lines[490+j].split('　')[1]])]
@@ -189,12 +189,35 @@ function notebook(i){
 }
 function favorite(j){g.fav[j]=!g.fav[j];store();notebook(tab)}
 function restart(){popup('새 이야기','<p>이전 진행 기록과 개인 메모가 지워집니다. 처음부터 시작할까요?</p><nav>'+btn('취소','modal.close()')+btn('처음부터','start()')+'</nav>')}
+const tones={ink:'먹색',green:'짙은 초록',navy:'짙은 남색'};
+let reading=14;
 function setTone(tone){
- document.body.dataset.tone=tone==='navy'?'navy':'green';
- try{localStorage.setItem('hale.dialogueTone',document.body.dataset.tone)}catch{}
+ document.body.dataset.tone=Object.hasOwn(tones,tone)?tone:'ink';
+ try{localStorage.setItem('hale.palette',document.body.dataset.tone)}catch{}
 }
-try{setTone(localStorage.getItem('hale.dialogueTone'))}catch{setTone('green')}
-function settings(){popup('메뉴','<p>헤일 탐정 사무소　·　체험판 0.9</p><nav>'+btn('대화창 색상　'+(document.body.dataset.tone==='green'?'짙은 초록':'짙은 남색'),'switchTone()')+'</nav><nav>'+btn('글자 출력　'+(fast?'즉시':'차례로'),'fast=!fast;if(skip)skip();store();settings()')+btn('종이 효과음　'+(muted?'꺼짐':'켜짐'),'muted=!muted;store();settings()')+'</nav>'+(home?'':'<nav>'+btn('저장 후 타이틀','store();modal.close();home=true;render()')+btn('처음부터','restart()')+'</nav>')+'<p class=small>'+(canSave?'진행 상황을 이 브라우저에 자동 저장합니다.':'저장이 제한된 환경입니다. 창을 닫으면 진행이 사라집니다.')+'<br>화면의 대화창을 누르거나 Enter 키로 다음 내용을 읽습니다. 글자가 나오는 중에는 한 번 눌러 문장을 완성합니다. 황동색 테두리의 행동 버튼이 나타나면 버튼을 눌러 진행합니다.</p><p class=small>프롤로그와 CASE 01 첫 사진 조사까지의 개발용 체험판입니다. 이미지와 효과음은 임시 자료입니다.</p>')}
-function switchTone(){setTone(document.body.dataset.tone==='green'?'navy':'green');settings()}
+function setReading(value){
+ reading=Math.min(20,Math.max(13,Math.round(Number(value))||14));
+ document.body.style.setProperty('--reading',reading+'px');
+ document.body.classList.toggle('large-type',reading>15);
+ if($('#reading-size')){
+  $('#reading-size').textContent=reading+'px';
+  $('#smaller').disabled=reading===13;
+  $('#bigger').disabled=reading===20;
+ }
+ try{localStorage.setItem('hale.reading',String(reading))}catch{}
+}
+try{setTone(localStorage.getItem('hale.palette'));setReading(localStorage.getItem('hale.reading'))}
+catch{setTone('ink');setReading(14)}
+function readingControls(){
+ return `<div class="reading-controls" role="group" aria-label="글자 크기">
+ <label for="reading-size">글자 크기</label>
+ <button id="smaller" aria-label="글자 작게" onclick="setReading(reading-1)" ${reading===13?'disabled':''}>−</button>
+ <output id="reading-size">${reading}px</output>
+ <button id="bigger" aria-label="글자 크게" onclick="setReading(reading+1)" ${reading===20?'disabled':''}>＋</button>
+ <button onclick="setReading(14)">기본</button></div>
+ <div class="reading-sample">“사진 한 장을 보여드리겠습니다.”</div>`
+}
+function settings(){popup('메뉴','<p>헤일 탐정 사무소　·　체험판 0.10</p>'+readingControls()+'<nav>'+btn('대화창 색상　'+tones[document.body.dataset.tone],'switchTone()')+'</nav><nav>'+btn('글자 출력　'+(fast?'즉시':'차례로'),'fast=!fast;if(skip)skip();store();settings()')+btn('종이 효과음　'+(muted?'꺼짐':'켜짐'),'muted=!muted;store();settings()')+'</nav>'+(home?'':'<nav>'+btn('저장 후 타이틀','store();modal.close();home=true;render()')+btn('처음부터','restart()')+'</nav>')+'<p class=small>'+(canSave?'진행 상황을 이 브라우저에 자동 저장합니다.':'저장이 제한된 환경입니다. 창을 닫으면 진행이 사라집니다.')+'<br>화면의 대화창을 누르거나 Enter 키로 다음 내용을 읽습니다. 글자가 나오는 중에는 한 번 눌러 문장을 완성합니다. 황동색 테두리의 행동 버튼이 나타나면 버튼을 눌러 진행합니다.</p><p class=small>프롤로그와 CASE 01 첫 사진 조사까지의 개발용 체험판입니다. 이미지와 효과음은 임시 자료입니다.</p>')}
+function switchTone(){setTone(({ink:'green',green:'navy',navy:'ink'})[document.body.dataset.tone]);settings()}
 document.onkeydown=e=>{if(modal.open||e.repeat||home||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(['Enter',' '].includes(e.key)){const next=$('.talk, .story-action');if(next){e.preventDefault();next.click()}}}
 render()
