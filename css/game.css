@@ -229,11 +229,11 @@ html,body,body *{-webkit-tap-highlight-color:rgba(0,0,0,0)!important}
 .opts button{font:400 var(--choice-size,14px)/1.6 "Gowun Batang",serif;letter-spacing:0;min-height:44px}
 .title h1,.break-card h2{font:700 32px/1.6 "Nanum Myeongjo",serif;letter-spacing:-1px;font-synthesis:none}
 
-/* D dialogue. Olive green starts at #203412. Navy retains its original opacity. */
-[data-tone=green]{--glass:32 52 18;--deep:16 27 9;--top-alpha:.9;--base-alpha:.96}
+/* D dialogue, with the original 90% tint fading to 72% at its upper edge. */
+[data-tone=green]{--glass:8 42 35;--deep:6 32 27}
 [data-tone=navy]{--glass:16 35 62;--deep:11 25 47}
 [data-tone] .bottom .box{
- background:linear-gradient(rgb(var(--glass)/var(--top-alpha,.72)),rgb(var(--deep)/var(--base-alpha,.9)));
+ background:linear-gradient(rgb(var(--glass)/.72),rgb(var(--deep)/.9));
  border:0;border-top:1px solid #d6b36f;border-radius:0;outline:0;box-shadow:0 5px 28px #0003;
 }
 [data-tone] .bottom .name{
