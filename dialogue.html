@@ -1,0 +1,105 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>헤일 탐정 사무소 · 대화창 비교</title>
+<link rel="stylesheet" href="css/game.css?v=08">
+<style>
+#stage{height:100vh;height:100svh;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 15px max(18px,env(safe-area-inset-bottom))}
+#stage>*{flex:none}
+.tools{width:min(100%,620px);background:#101b1af2;border:1px solid #bc995a80;box-shadow:0 8px 32px #120b0759;padding:10px 13px;color:#f2dfbd;font:13px/1.45 system-ui,sans-serif}
+.top,.tune,nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.top strong{font:16px "Gowun Dodum",sans-serif}
+.top small{font:11px Georgia;letter-spacing:.14em;color:#dbc18e}
+select,.tools button{font:13px system-ui;background:#1a2926;border:1px solid #aa925e87;min-height:37px;padding:4px 8px;min-width:0;color:#f6e8ce}
+.tools button{flex:1;transition:none}
+.tools button[aria-pressed=true]{background:#e3c78f;color:#201710;border-color:#f9d89b}
+nav{margin:9px 0;flex-wrap:nowrap}
+.tune input{margin:0;flex:1;min-width:44px;accent-color:#d8b573;height:30px}
+.tune output{width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.top select{max-width:44%;color-scheme:dark}
+#stage .bottom{margin-top:auto;overflow:visible;max-height:none;width:min(100%,940px);padding-top:26px!important;display:block}
+#stage .opts{max-height:none;margin:0 auto 30px}
+#stage .box{cursor:pointer}
+#stage .box:focus-visible{outline:2px solid #ffde92;outline-offset:1px}
+#stage .next{font-size:12px;letter-spacing:.07em}
+#stage .name{white-space:nowrap}
+#stage .hint{font:12px system-ui;text-align:center;color:#e3d7c0;text-shadow:0 1px 4px #000;background:#0b1010bb;border-radius:14px;padding:5px 14px}
+#stage .box:not(:has(.name[hidden])){padding-top:26px}
+#words{white-space:pre-line}
+#stage[data-look=A] .box{
+ background:linear-gradient(120deg,#9a63311f,transparent 48%),rgb(42 26 21 / var(--alpha));border:1px solid #d1a86a;outline:1px solid #b688535c;outline-offset:-7px;border-radius:6px}
+[data-look=A] .name{color:#382619;background:linear-gradient(118deg,#b98d50,#f4da9b 43%,#c79f66);border:1px solid #ffe6ad;box-shadow:0 2px 5px #150b0790,inset 0 0 0 3px #7a522f55;text-shadow:none;border-radius:3px;padding:4px 27px}
+[data-look=A] .name:before,[data-look=A] .name:after{content:"";position:absolute;top:45%;width:4px;height:4px;background:#6e482d;border-radius:50%;box-shadow:0 1px 0 #fff6c7}
+[data-look=A] .name:before{left:10px}
+[data-look=A] .name:after{right:10px}
+[data-look=A] .opts button{background:#35231cf5;border-color:#c19862}
+#stage[data-look=B] .box{background:linear-gradient(105deg,#35614e2e,transparent 52%),rgb(9 32 30 / var(--alpha));border-color:#c8ab71;border-radius:0;outline:1px solid #d4ac603b;outline-offset:-6px}
+[data-look=B] .name{background:#102d28;border-color:#d3b57b;left:50%;transform:translateX(-50%);padding:4px 26px;color:#fce4ac;box-shadow:inset 0 0 0 3px #bfa47424}
+[data-look=B] .name:before,[data-look=B] .name:after{content:"";position:absolute;top:calc(50% - 4px);width:7px;height:7px;background:#b6975a;border:1px solid #ffdf9e;transform:rotate(45deg)}
+[data-look=B] .name:before{left:-5px}
+[data-look=B] .name:after{right:-5px}
+[data-look=B] .opts button{background:#112e29f5;border-color:#bd9e62}
+[data-look=B] .box:after{content:"";position:absolute;left:calc(50% - 3px);bottom:12px;width:6px;height:6px;border:1px solid #bd9e62;transform:rotate(45deg)}
+#stage[data-look=C] .box{background:linear-gradient(100deg,#ae81382e,transparent 12%,#fff8dc26 62%,#986b2530),rgb(247 233 202 / var(--alpha));color:#33261d;text-shadow:none;border:1px solid #b18c54;outline:3px double #86613788;outline-offset:-8px}
+[data-look=C] .name{background:#5a3026;color:#fff1cf;border:1px solid #deb77b;outline:1px dashed #d9ad7377;outline-offset:-4px;box-shadow:1px 3px 6px #45281544}
+[data-look=C] .next{color:#6c4626}
+[data-look=C] .opts button{background:#efe0c4fa;border-color:#937144;color:#3e2b1d}
+#stage[data-look=D] .box{background:linear-gradient(to bottom,rgb(16 17 18 / calc(var(--alpha) * .8)),rgb(12 14 16 / var(--alpha)));border:0;border-top:1px solid #d6b36f;outline:0;border-radius:0;box-shadow:0 5px 28px #0003}
+[data-look=D] .name{position:static;align-self:flex-start;border:0;border-left:2px solid #d4af6e;padding:0 0 0 10px;line-height:1.25;margin:0 0 12px;background:transparent}
+[data-look=D] .opts button{background:#131518eb;border-width:0 0 1px;border-radius:0}
+@media(max-height:700px){.tools{padding:6px 10px}nav{margin:5px 0}.hint{display:none}.top small{display:none}}
+@media(max-width:390px){.tools button{padding:4px 1px}.top small{display:none}}
+@media(max-height:560px){#stage .box{height:215px}}
+</style>
+<body>
+<div id="art"></div><div id="veil"></div>
+<main id="stage">
+<div class="tools">
+<div class="top"><strong>대화창 비교</strong><small>HALE　/　DIALOGUE</small>
+<select aria-label="장면 선택"><option>첫 인사</option><option>제본소 앞</option><option>면접 회상</option><option>멈춘 시계</option><option>서류 정리</option><option>첫 의뢰</option></select></div>
+<nav aria-label="대화창 디자인"><button data-id="A">A 황동</button><button data-id="B">B 녹색</button><button data-id="C">C 종이</button><button data-id="D">D 먹색</button></nav>
+<div class="tune"><button style="flex:none;min-width:44px" data-id="old">기존</button><label for="opacity">불투명도</label><input id="opacity" type="range" min="65" max="100" step="1"><output for="opacity"></output></div>
+</div>
+<div class="hint">대화창을 누르면 다음 예시로 넘어가요</div>
+<div class="bottom"><div class="opts"></div><div class="box" role="button" tabindex="0"><span class="name"></span><div id="words"></div><span class="next">다음　▾</span></div></div>
+</main>
+<script src="js/glow.js?v=06"></script><script src="js/story.js"></script>
+<script>
+const q=s=>document.querySelector(s),scene=q('select'),stage=q('#stage'),range=q('#opacity');
+const examples=[
+ ['office','이안 헤일',[118,119,120]],
+ ['lane','',[59,61]],
+ ['office','조수 · 면접 당일',[319]],
+ ['office','이안 헤일',[327,329,331]],
+ ['office','이안 헤일',[160,162],['…저 밑에요?','제가 도와드릴게요.','생각보다 일거리가 많네요.']],
+ ['case','이안 헤일',[423,425,427]]
+];
+function show(){
+ const [art,name,ids,opts=[]]=examples[scene.selectedIndex];
+ q('#art').style.backgroundImage='url(assets/images/'+art+'.webp)';
+ q('#art').className=art==='case'?'artcase':'';
+ q('.name').hidden=!name;q('.name').textContent=name;
+ q('#words').textContent=ids.map(i=>lines[i].replace(/^\*\*.*?\*\*　/,'').replaceAll('**','')).join('\n');
+ q('.opts').style.display=opts.length?'grid':'none';
+ q('.opts').innerHTML=opts.map(t=>'<button>'+t+'</button>').join('');
+ q('.next').style.visibility=opts.length?'hidden':'visible';
+}
+function next(){scene.selectedIndex=(scene.selectedIndex+1)%examples.length;show()}
+q('.box').onclick=next;
+q('.box').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();q('.box').click()}};
+q('.opts').onclick=e=>{if(e.target.closest('button'))next()};
+scene.onchange=show;
+const opacity={A:91,B:91,C:96,D:94,old:96};
+function tune(){
+ opacity[stage.dataset.look]=+range.value;
+ stage.style.setProperty('--alpha',range.value/100);
+ q('output').value=range.disabled?'고정':range.value+'%';
+}
+function choose(id){
+ stage.dataset.look=id;
+ document.querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+ range.disabled=id==='old';range.value=opacity[id];tune()
+}
+document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>choose(b.dataset.id));
+range.oninput=tune;
+choose('A');show();
+</script></body></html>
