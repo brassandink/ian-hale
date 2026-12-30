@@ -1,0 +1,66 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>헤일 탐정 사무소 · 본문 글꼴 비교</title>
+<style>
+@font-face{font-family:A;src:url(assets/type/0.woff)}
+@font-face{font-family:B;src:url(assets/type/1.woff)}
+@font-face{font-family:C;src:url(assets/type/2.woff)}
+@font-face{font-family:D;src:url(assets/type/3.woff)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#121b1b;color:#fff3d9;font:14px/1.55 system-ui,sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%}
+main{width:min(100%,840px);margin:auto;padding:26px 15px 40px}
+header{text-align:center}
+small,em{font:12px Georgia,serif;color:#dfbe7c;letter-spacing:.18em}
+h1{margin:6px 0 4px;font:normal 26px "Noto Serif CJK KR",serif}
+p{margin:0 0 16px;color:#ced5ca;font-size:13px}
+.controls{position:sticky;top:0;z-index:2;background:#12201ffb;padding:10px 0 12px;border-block:1px solid #95774d}
+nav,.adjust,label,footer{display:flex;align-items:center;gap:6px}
+button,select,a{color:#efdab0;background:#1b302c;border:1px solid #937849;border-radius:4px;font:inherit;min-height:40px;padding:6px 10px;cursor:pointer}
+select{flex:1;min-width:0}
+.adjust{margin-top:9px;gap:14px}
+label{flex:1;min-width:0;flex-wrap:wrap;justify-content:space-between;gap:0;font-size:13px}
+output{color:#f2c77d;font-variant-numeric:tabular-nums}
+input{margin:0;width:100%;height:28px;accent-color:#dfb66d;cursor:pointer}
+#rows{display:grid;gap:16px;margin-top:18px;align-items:start}
+article{background:linear-gradient(115deg,#18232f,#101b23);border:1px solid #a78d64;outline:1px solid #b59a6259;outline-offset:-6px;padding:18px 19px}
+article div{display:flex;align-items:center;gap:9px;color:#efd39e;margin-bottom:13px}
+em{font-size:19px;letter-spacing:0}
+article small{margin-left:auto;letter-spacing:.04em;font:13px system-ui}
+blockquote{margin:0;font-size:var(--size);letter-spacing:var(--space);line-height:var(--lines);white-space:pre-line;overflow-wrap:anywhere}
+footer{margin-top:24px;justify-content:space-between}
+a{text-decoration:none}
+@media(min-width:720px){#rows{grid-template-columns:1fr 1fr}}
+@media(max-height:510px){.controls{position:static}}
+</style>
+<main><header><small>HALE　·　TYPE STUDY</small><h1>본문 글꼴 비교</h1><p>프롤로그의 같은 대사를 네 가지 글꼴로 읽어 보세요.<br>여기서 바꾼 설정은 게임에 적용되지 않아요.</p></header>
+<div class="controls">
+<nav><select aria-label="장면"><option>01　첫 인사</option><option>02　멈춘 시계</option><option>03　첫 의뢰</option></select><button>초기화</button></nav>
+<div class="adjust">
+<label>크기<output></output><input type="range" min="15" max="22" value="17" id="size"></label>
+<label>자간<output></output><input type="range" min="-1" max="1" step=".1" value="0" id="space"></label>
+<label>행간<output></output><input type="range" min="1.4" max="2.1" step=".05" value="1.75" id="lines"></label>
+</div></div>
+<div id="rows"></div><footer><a href="./">게임으로</a><a href="assets/type/licenses.txt">글꼴 라이선스</a></footer></main>
+<script src="./js/glow.js"></script><script src="./js/story.js"></script>
+<script>
+const scene=document.querySelector('select'), sliders=[...document.querySelectorAll('input')];
+function refresh(){
+ const ids=[[118,119,120],[327,329,331],[423,425,427]][scene.selectedIndex];
+ const words=ids.map(i=>lines[i].replace(/^\*\*.*?\*\*　/,'').replaceAll('**','')).join('\n');
+ document.querySelector('#rows').innerHTML=['고운바탕','나눔명조','고운돋움','Noto Sans KR'].map((name,i)=>{
+ const font='ABCD'[i];
+ return '<article><div><em>'+font+'</em>'+name+'<small>이안 헤일</small></div><blockquote style="font-family:'+font+',serif">'+words+'</blockquote></article>'
+ }).join('');
+}
+function adjust(){
+ for(const s of sliders){
+ const val=s.value+(s.id==='lines'?'':'px');
+ s.previousElementSibling.value=val;
+ document.body.style.setProperty('--'+s.id,val);
+ }
+}
+scene.onchange=refresh;
+sliders.forEach(s=>s.oninput=adjust);
+document.querySelector('button').onclick=()=>{sliders.forEach(s=>s.value=s.defaultValue);adjust()};
+adjust();refresh();
+</script></html>
