@@ -204,8 +204,8 @@ button:active{transform:none}
 @media(max-height:700px) and (min-height:561px){
  .bottom .box{padding:19px 16px 9px}
  .opts{gap:4px;margin-bottom:22px}
+ .bottom:has(.opts){padding-top:20px!important}
  .opts button{padding:4px 8px}
- .bottom{padding-top:20px!important}
 }
 @media(min-height:561px){
  .bottom .opts{max-height:calc(100svh - 406px);overflow:auto;padding:1px}
@@ -219,12 +219,12 @@ button,[role=button]{-webkit-user-select:none;user-select:none}
 button:focus-visible,[role=button]:focus-visible{outline:2px solid #f4cd84;outline-offset:2px}
 
 @font-face{font-family:"Gowun Batang";src:url("../assets/type/gowun04.woff") format("woff");font-weight:400;font-display:swap}
-#words,#obs{font:400 15px/1.85 "Gowun Batang",serif;letter-spacing:0;text-shadow:none}
+#words,#obs{font:400 14px/1.85 "Gowun Batang",serif;letter-spacing:0;text-shadow:none}
 html,body,body *{-webkit-tap-highlight-color:rgba(0,0,0,0)!important}
 .talk,.talk *{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .talk:focus:not(:focus-visible){outline-color:#b59a6259}
 @font-face{font-family:"Gowun Dodum";src:url("../assets/type/study-2.woff") format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:"Nanum Myeongjo";src:url("../assets/type/study-1.woff") format("woff");font-weight:700;font-display:swap}
-.name{font:400 16px/1.6 "Gowun Dodum",sans-serif;letter-spacing:0;-webkit-text-stroke:var(--ink,.25px) currentColor}
+.name{font:400 16px/1.6 "Gowun Dodum",sans-serif;letter-spacing:0;-webkit-text-stroke:var(--ink,0px) currentColor}
 .opts button{font:400 var(--choice-size,14px)/1.6 "Gowun Batang",serif;letter-spacing:0;min-height:44px}
 .title h1,.break-card h2{font:700 32px/1.6 "Nanum Myeongjo",serif;letter-spacing:-1px;font-synthesis:none}
