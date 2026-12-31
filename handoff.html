@@ -1,0 +1,80 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>첫 번째 업무 · 구도 미리보기</title>
+<link rel="stylesheet" href="css/game.css?v=36">
+<style>
+#art{background-image:url(assets/images/office.webp);filter:brightness(.65)}
+#app .center.stage{height:100%;display:grid;place-items:center;container-type:size}
+#app .frame{display:grid;place-items:center;position:relative;width:min(var(--w,84%),520px,calc(94cqh * var(--r,1.5)));aspect-ratio:var(--r,1.5);padding:0;border:1px solid #d3b374;outline:1px solid #c8aa6799;outline-offset:4px;background:#302720;overflow:hidden;min-height:0;transform:translateY(var(--y,0%))}
+.frame img,.frame svg{display:block;width:100%;height:100%;position:absolute;object-fit:contain}
+.frame svg{background:linear-gradient(125deg,#544337,#322821)}
+#app .break-card{background:#10101259;border:1px solid #caa767a6;box-shadow:none;outline:none;max-width:540px;margin:auto;padding:6vh 10px}
+#app .break-card h2{font-size:clamp(23px,7.9vw,32px)}
+#app .break-card nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#app .break-card nav button{margin:0}
+#app .break-card nav button.primary{background:#ddbf84!important;color:#20170d!important;opacity:1}
+#app .break-card i{font:italic 16px Georgia;color:#ddc6a0}
+@media(prefers-reduced-motion:no-preference){.break-card article{animation:fade-in .6s .4s both}}
+#tune{background:#161819;color:#f9eacf;width:min(92vw,380px);border:1px solid #c09e66;font:15px/1.8 system-ui;padding:18px}
+#tune label{display:block;margin:10px 0}#tune input{width:100%;accent-color:#dabb83}
+#tune::backdrop{background:#0007}
+#app #words{white-space:pre-line;font-size:14px}
+#app header button{font-size:13px}
+</style>
+<body data-tone="ink"><div id="art"></div><div id="veil"></div><main id="app"></main>
+<dialog id="tune"><form method="dialog"><strong id="which"></strong>
+<label>가로 폭 <output id="widthOut"></output><input id="widthIn" type="range" min="45" max="96"></label>
+<label>위아래 위치 <output id="posOut"></output><input id="posIn" type="range" min="-40" max="40"></label>
+<label>화면 비율　<select id="ratio"><option value="1.5">3 : 2</option><option value="1.77778">16 : 9</option><option value="1.33333">4 : 3</option><option value="1">1 : 1</option></select></label>
+<label>내 그림으로 확인<input type="file" id="file" accept="image/*"></label>
+<p>그림은 기기에서만 표시돼요. 새로고침하면 설정이 초기화됩니다.</p><br>
+<button type="button" onclick="resetFrame()">초기화</button> <button>확인</button></form></dialog>
+<script src="js/story.js"></script>
+<script>
+const get=id=>document.getElementById(id), app=get('app'), tune=get('tune')
+const initial=()=>({w:84,y:0,r:1.5,url:''})
+const frames={423:initial(),443:initial()}
+let n=423,answer=401
+const text=(...ids)=>ids.map(i=>lines[i].replace(/^\*\*.*?\*\*　/,'').replaceAll('**','')).join('\n')
+const button=(label,id,cls='')=>'<button class="'+cls+'" onclick="show('+id+')">'+label+'</button>'
+function frame(){
+ const hand=n===423
+ const alt=hand?'이안의 손과 01 봉투 위치':'01 봉투를 눌러 열기'
+ const tag=hand?'div':'button'
+ const graphic=frames[n].url?'<img alt="" src="'+frames[n].url+'">':
+ '<svg viewBox="0 0 360 240" aria-hidden="true"><rect x="60" y="52" width="240" height="156" fill="#b3946d" stroke="#e6cfaa"/><path d="M60 52L180 132 300 52" stroke="#5c4833" fill="none"/><text x="255" y="83" font-size="22" fill="#412e20">01</text>'+
+ (hand?'<rect x="70" y="-25" width="68" height="111" rx="23" fill="#413732" stroke="#f2dbb5" stroke-dasharray="5 3" transform="rotate(-24 104 40)"/><text x="62" y="42" fill="#fff4d5" font-size="15">이안의 손</text>':'')+'</svg>'
+ return '<section class="center stage"><'+tag+' class="frame" aria-label="'+alt+'" '+(hand?'role="img"':'onclick="show(444)"')+'>'+graphic+'</'+tag+'></section>'
+}
+function layout(){
+ const f=frames[n];if(!f)return
+ const el=app.querySelector('.frame'), room=el.parentElement.clientHeight-24
+ el.style.cssText='--w:'+f.w+'%;--r:'+f.r
+ const shift=Math.max(0,room-el.offsetHeight)*f.y/100
+ el.style.setProperty('--y',shift+'px')
+}
+window.addEventListener('resize',layout)
+function adjust(){
+ const f=frames[n]
+ get('which').textContent=n===423?'봉투를 건네는 장면':'봉투를 여는 장면'
+ for(const [id,k] of [['widthIn','w'],['posIn','y'],['ratio','r']]){
+ const field=get(id);field.value=f[k];field.oninput=()=>{f[k]=Number(field.value);layout();labels()}}
+ function labels(){get('widthOut').value=f.w+'%';get('posOut').value=f.y+'%'}
+ labels();get('file').value='';tune.showModal()
+}
+get('file').onchange=e=>{const a=e.target.files[0];if(!a)return;URL.revokeObjectURL(frames[n].url);frames[n].url=URL.createObjectURL(a);show(n);tune.close()}
+function resetFrame(){URL.revokeObjectURL(frames[n].url);frames[n]=initial();show(n);tune.close()}
+function show(i){
+ n=i;app.className=n===442?'inspect':''
+ if(n===442){app.innerHTML='<section class="center"><div class="panel break-card"><div class="en rule">PROLOGUE</div><p>첫 출근　·　프롤로그 완료</p><hr><article><div class="en gold">CASE 01</div><h2>사진을 찍은 사람</h2><i>The One Behind the Camera</i><nav><button onclick="location.href=\'./\'">홈으로</button>'+button('계속 진행하기',443,'primary')+'</nav></article></div></section>';return}
+ const head='<header><div><span class="en">'+(n<442?'PROLOGUE':'CASE 01')+'</span><br>'+(n<442?'첫 번째 업무':'의뢰 내용 확인')+'</div><nav>'+(frames[n]?'<button onclick="adjust()">구도 조절</button>':'')+button('처음부터',391)+'</nav></header>'
+ const data={391:[[391,393],397],397:[[397],0,391],401:[[401,402],415,397],404:[[404,405,406],415,397],408:[[408,409],415,397],415:[[415,417,419],423,answer],423:[[423,425,427],442,415],443:[[],0,442],444:[[444],0,443]}
+ const [ids,next,prev]=data[n]
+ const options=n===397?'<div class="opts">'+['주로 어떤 사건을 맡으시나요?','제가 잘할 수 있을지 모르겠네요.','오늘부터 바로 일을 시작하나요?','지금은 없습니다.'].map((s,k)=>'<button onclick="answer='+[401,404,408,397][k]+';show('+[401,404,408,415][k]+')">'+s+'</button>').join('')+'</div>':n===423?button('봉투를 받는다',442,'story-action'):''
+ app.innerHTML=head+(frames[n]?frame():'')+'<section class="bottom">'+options+'<div class="box '+(!options&&next?'talk':'')+'">'+(n<=408?'<span class="name">이안 헤일</span>':'')+'<div id="words"></div><div class="line-nav">'+(prev?button('◂　이전',prev,'prev'):'')+(!options&&next?button('다음　▾',next,'next'):n===444?button('다시 보기',423,'next'):'')+'</div></div></section>'
+ get('words').textContent=n===443?'봉투를 눌러 열어 보세요.':text(...ids)
+ if(!options&&next)app.querySelector('.box').onclick=e=>{if(!e.target.closest('button'))show(next)}
+ layout()
+}
+show(location.hash==='#start'?391:423)
+</script></body></html>
