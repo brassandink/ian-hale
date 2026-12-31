@@ -17,7 +17,9 @@ nav,footer{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 section{flex:1;min-height:0;display:grid;place-items:center;position:relative}
 .grid{display:grid;grid-template-columns:1fr 1fr;width:100%;padding:12px 6px;gap:14px 3px;background:#151518ec;border-block:1px solid #d2b477}
 .prop{background:none;border:none;display:flex;flex-direction:column;align-items:center;padding:0}
-.item{display:block;width:min(33vw,18svh,166px);aspect-ratio:1;background:var(--atlas) var(--x) var(--y)/300% 300% no-repeat;filter:drop-shadow(1px 5px 4px #10080699);position:relative}
+.item{display:block;width:min(33vw,18svh,166px);aspect-ratio:1;filter:drop-shadow(1px 5px 4px #10080699);position:relative}
+.item::before{content:"";position:absolute;inset:0;background:var(--atlas) var(--x) var(--y)/300% 300% no-repeat;filter:saturate(.68) brightness(.86)}
+.item.hearth::before{background:url(assets/images/fireplace.webp) center/contain no-repeat}
 .done .item:after{content:"✓";position:absolute;right:0;top:0;display:grid;place-items:center;border:1px solid #d1ad68;border-radius:50%;width:23px;height:23px;background:#141313;color:#f5d592;font:16px system-ui}
 .drift{position:absolute;inset:0}
 .drift button{position:absolute;width:42%}
@@ -75,5 +77,5 @@ src.onload=()=>{
 }
 src.onerror=()=>app.textContent='소품을 불러오지 못했습니다. 새로고침해 주세요.'
 src.src='assets/images/props.webp'
-function art(i){if(i===7)return '<i aria-hidden="true" class="item" style="background:url(assets/images/fireplace.webp) center/contain no-repeat"></i>';return '<i aria-hidden="true" class="item" style="--x:'+i%3*50+'%;--y:'+Math.floor(i/3)*50+'%"></i>'}
+function art(i){if(i===7)return '<i aria-hidden="true" class="item hearth"></i>';return '<i aria-hidden="true" class="item" style="--x:'+i%3*50+'%;--y:'+Math.floor(i/3)*50+'%"></i>'}
 </script></html>
