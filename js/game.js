@@ -152,7 +152,7 @@ function render(showFiled=false){
   app.innerHTML=shell('<section class="panel break-card"><div class="en rule">PROLOGUE</div><p>첫 출근　·　프롤로그 완료</p><hr><div class="en gold">CASE 01</div><h2>사진을 찍은 사람</h2><i>The One Behind the Camera</i><nav>'+btn('홈으로','returnHome()')+jump('계속 진행하기',444,'primary')+'</nav><small>'+(canSave?'진행 상황을 저장했습니다.':'이 브라우저에서는 저장이 제한됩니다.')+'</small></section>')
   return
  }
- let hd='<header><div><span class=en>'+(n<442?'PROLOGUE':'CASE 01')+'</span><br>'+goal(n)+'</div><nav>'+(g.log.length?btn('대사록','logbook()'):'')+(g.seen.book?btn('수첩','notebook(0)'):'')+btn('메뉴','settings()')+homeButton+'</nav></header>'
+ let hd='<header><div><span class=en>'+(n<442?'PROLOGUE':'CASE 01')+'</span><br>'+goal(n)+'</div><nav>'+(g.log.length?btn('대사록','logbook()'):'')+(g.seen.book?btn('수첩','notebook(0)',ianNew()?'ian-dot':''):'')+btn('메뉴','settings()')+homeButton+'</nav></header>'
  if(landingPreview)hd='<header><div><span class=en>PROLOGUE</span><br>'+goal(n)+'</div><nav>'+btn('계단참','skip=null;go(71)')+'<a href="./?v=24" class="gold">게임으로</a></nav></header>'
  if(wakePreview)hd='<header><div><span class=en>PROLOGUE</span><br>첫 출근</div><nav>'+btn('다시 보기','skip=null;go(91)')+'<a href="./?v=24" class="gold">게임으로</a></nav></header>'
  let body=''
@@ -274,11 +274,38 @@ function enlarge(){zoom=zoom===1?2:1;render();let v=$('.viewer');v.scrollLeft=(v
 function photo(){let hot=g.at===486;return shell('<div class=panel><span class=gold>1988년 여름　·　런던</span><div id=obs>'+(back?'사진 뒷면':hot?(g.find||'사진에서 살펴볼 곳을 눌러 보세요.'):back?'사진 뒷면':lines[452])+'</div></div>'+view(!back,hot)+'<nav>'+(!back?btn(zoom===1?'확대한다':'원래 크기','enlarge()'):'')+btn(back?'앞면 보기':'뒤집는다','flip()')+(hot?btn(marks?'표시 끄기':'⌕ 조사 위치','marks=!marks;render()'):'')+'</nav><div style="margin-top:10px" id=discuss '+((hot?g.seen.f1:g.seen.photo)?'':'hidden')+'>'+jump(hot?'이안과 대화한다':'이안에게 건넨다',hot?498:466,'primary')+'</div>')}
 function popup(t,b){modal.innerHTML='<div class=row><h3>'+t+'</h3>'+btn('닫기','modal.close()')+'</div>'+b;if(!modal.open)modal.showModal();modal.scrollTop=0}
 function logbook(){popup('대사록',g.log.map(x=>'<p class=log-entry>'+esc(x).replaceAll('\n','<br>')+'</p>').join(''));modal.scrollTop=modal.scrollHeight}
+// Only the case ending may set seen.case01Closed. Scene 01 is not the ending.
+function ianNotes(s){
+ const clock=!!(s[327]||s[335]),sofa=!!s.sofa
+ const tasks=[['조수용 머그잔 구입',true],['사무소 열쇠 복사',true],['소파 사진 촬영',true],['수리점에 사진 전송',sofa]]
+ if(clock)tasks.push(['벽시계 수리 문의',false])
+ return {tasks,mask:Number(clock)+2*Number(sofa)+4*Number(!!s.case01Closed)}
+}
+function ianNew(){
+ const mask=ianNotes(g.seen).mask
+ return mask!==(g.ianChecked||0)
+}
+function ianEntry(){
+ if(g.seen.case01Closed)return btn('개인 수첩　›','readIan()','ian-tag')
+ return ianNotes(g.seen).mask?'<span class="ian-tag">개인 수첩 · 기록 해금</span><br><small>사건 종결 후 열람 가능</small>':''
+}
+function readIan(){
+ if(!g.seen.case01Closed)return
+ g.ianChecked=ianNotes(g.seen).mask
+ store()
+ app.querySelector('.ian-dot')?.classList.remove('ian-dot')
+ popup('이안의 개인 수첩','<h4>2월 8일, 월요일</h4>'+ianNotes(g.seen).tasks.map(([t,done])=>'<div>· '+(done?'<s>'+t+'</s>':t)+'</div>').join('')+btn('인물로 돌아가기','notebook(1)'))
+}
 function notebook(i){
+ if(i===1&&ianNew()&&!g.seen.case01Closed){
+  g.ianChecked=ianNotes(g.seen).mask
+  store()
+  app.querySelector('.ian-dot')?.classList.remove('ian-dot')
+ }
  tab=i;let s=g.seen,items=[
  [0,s.key,'2A 열쇠','흰 머그잔에 들어 있던 사무소 열쇠.'],[0,s.photo,'가족사진 · 1988년 여름','이 사진을 찍은 사람을 찾아 주세요.'],[1,true,'이안 헤일','헤일 탐정 사무소의 사설탐정.'],[1,s.client,'에밀리 터너','의뢰인. 사진 가운데 서 있는 아이.'],[2,s.client,'이안 헤일','의뢰인이 부모님의 유품을 정리하다 사진을 발견했다.'],[3,true,'헤일 탐정 사무소','런던 · 제본소 위층 2A'],...[0,1,2].map(j=>[0,s['f'+j],['부모님의 얼굴','아이의 얼굴','맞잡은 손'][j],lines[490+j].split('　')[1]])]
- let cards=items.map(([cat,ok,h,t],j)=>ok&&(cat===i||i===5&&g.fav[j])?'<p>'+btn(g.fav[j]?'★':'☆','favorite('+j+')')+'　'+h+'<br>'+t+(j===1?'<span style="display:block;background:url(assets/images/photo.webp) center/cover;aspect-ratio:1.5;margin-top:12px"></span>':'')+'</p>':'').join('')
- popup('가죽 수첩','<nav class=book-tabs>'+['증거','인물','진술','장소','메모','★'].map((v,j)=>btn(v,'notebook('+j+')',i===j?'on':'')).join('')+'</nav>'+(i===4?'<textarea maxlength=2500 placeholder="기록하고 싶은 내용을 남겨 보세요." oninput="editMemo(this.value)">'+esc(g.note)+'</textarea><small id="memo-status" role="status" style="display:block;text-align:right;min-height:1.6em;color:#e4c892">'+(canSave?'':'이 브라우저에서 저장이 제한됩니다.')+'</small>':cards||'<p>아직 기록이 없습니다.</p>'))
+ let cards=items.map(([cat,ok,h,t],j)=>ok&&(cat===i||i===5&&g.fav[j])?'<p>'+btn(g.fav[j]?'★':'☆','favorite('+j+')')+'　'+h+(j===2?ianEntry():'')+'<br>'+t+(j===1?'<span style="display:block;background:url(assets/images/photo.webp) center/cover;aspect-ratio:1.5;margin-top:12px"></span>':'')+'</p>':'').join('')
+ popup('가죽 수첩','<nav class=book-tabs>'+['증거','인물','진술','장소','메모','★'].map((v,j)=>btn(v,'notebook('+j+')',(i===j?'on ':'')+(j===1&&ianNew()?'ian-dot':''))).join('')+'</nav>'+(i===4?'<textarea maxlength=2500 placeholder="기록하고 싶은 내용을 남겨 보세요." oninput="editMemo(this.value)">'+esc(g.note)+'</textarea><small id="memo-status" role="status" style="display:block;text-align:right;min-height:1.6em;color:#e4c892">'+(canSave?'':'이 브라우저에서 저장이 제한됩니다.')+'</small>':cards||'<p>아직 기록이 없습니다.</p>'))
 }
 function favorite(j){g.fav[j]=!g.fav[j];store();notebook(tab)}
 function restart(){popup('새 이야기','<p>이전 진행 기록과 개인 메모가 지워집니다. 처음부터 시작할까요?</p><nav>'+btn('취소','modal.close()')+btn('처음부터','start()')+'</nav>')}
