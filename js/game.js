@@ -27,13 +27,23 @@ function registerArt(){
   store()
   try{localStorage.setItem(galleryKey,'1')}catch{}
  }
+ // Reserve space before the fade starts, so the artwork never jumps.
+ wakeLayer.dataset.notice='yes'
+ fitWake()
+ const header=app.querySelector('header')
+ const fade=wakeLayer.getAnimations?.().find(a=>a.transitionProperty==='opacity')
+ const queueNotice=()=>setTimeout(()=>{
+  if(showingWake&&header.isConnected)showUnlockNotice(header)
+ },250)
+ if(fade)fade.finished.then(queueNotice,()=>{})
+ else queueNotice()
+}
+function showUnlockNotice(header){
  const notice=document.createElement('aside')
  notice.className='art-notice'
  notice.setAttribute('role','status')
  notice.innerHTML='<strong>✦　특별 삽화가 등록되었습니다.</strong><br>메뉴에서 다시 볼 수 있습니다.'
- app.querySelector('header').append(notice)
- wakeLayer.dataset.notice='yes'
- fitWake()
+ header.append(notice)
  setTimeout(()=>notice.remove(),3500)
 }
 function hideArt(){
