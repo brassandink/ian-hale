@@ -1,0 +1,117 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>첫 출근 · 책상 조사 미리보기</title>
+<link rel="stylesheet" href="./css/game.css?v=20">
+<link rel="preload" as="image" href="./assets/images/props.webp">
+<style>
+#app{--book:"Gowun Batang",serif;--reading:14px}
+#app header,#app header nav,#app header button,.brief,.brief button,.exit,.done,.done button{font:14px/1.65 var(--book)}
+#app header .en{font:12px var(--book);letter-spacing:.17em}
+#app header a{padding:7px;color:#f6dba4;text-decoration:none}
+#app.inspect{gap:8px}
+#app .workspace{width:min(100%,490px);margin:auto}
+.brief{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#101112ed;padding:8px 10px;border-top:1px solid #d6b36f}
+.brief b{font-weight:400;color:#ebcc8e}
+.brief button{background:transparent;color:#f1d092;border:0;border-left:1px solid #ab905966;padding:0 8px}
+.worktop{position:relative;height:clamp(290px,100svh - 258px,535px);max-height:130vw;margin:10px auto;isolation:isolate;
+background:radial-gradient(ellipse at 25% 8%,#f2b87340,transparent 62%),repeating-linear-gradient(1deg,#1e0b081c 0 1px,transparent 1px 5px),repeating-linear-gradient(178deg,#72442e,#603726 6%,#633b29 10%,#502b20 17%,#714331 22%);
+border:1px solid #9d7047;box-shadow:inset 0 0 58px #210c09d9,0 8px 26px #0008}
+.prop,.prop:hover{position:absolute;background:none;padding:0;border:0;outline:0;aspect-ratio:1;touch-action:manipulation}
+.prop:focus-visible{outline:1px solid #f4d78e}
+.item{display:block;width:100%;aspect-ratio:1;background:var(--atlas) var(--x) var(--y)/300% 300% no-repeat;filter:drop-shadow(2px 7px 5px #180e08b5);pointer-events:none}
+.prop:focus-visible .item,.prop:active .item,.marked .item{filter:drop-shadow(0 0 6px #ffcf83b5)}
+.prop:nth-child(1){width:49%;left:4%;top:9%}
+.prop:nth-child(2){width:36%;right:5%;top:5%}
+.prop:nth-child(3){width:35%;left:14%;bottom:7%;transform:rotate(28deg)}
+.prop:nth-child(4){width:36%;right:6%;bottom:16%}
+.prop:nth-child(4) .item{transform:rotate(-23deg)}
+.prop span{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:#101112ec;color:#f6deac;white-space:nowrap;padding:3px 9px;font:14px var(--book);border-bottom:1px solid #ceb277}
+.prop:nth-child(3) span{transform:translateX(-50%) rotate(-28deg)}
+.exit,.exit:hover{width:100%;border:1px solid #d1af6a;background:#131416f5;color:#ffe2a3}
+.exit:disabled{opacity:1;color:#dfd1bd;background:#101112de;border:none}
+#app .object{width:min(48vw,225px,32svh);margin:auto;position:relative}
+#app .object.key:after{content:"2A";position:absolute;top:60%;left:72%;color:#513619;font:bold clamp(11px,4vw,19px) Georgia;transform:rotate(-15deg)}
+#app .center:has(.object){max-height:100%;overflow:hidden}
+.center .object{animation:fade-in .3s}
+#app .bottom .box{height:clamp(208px,33svh,260px)}
+#app .bottom{padding-top:8px!important}
+#app .opts{margin-bottom:10px;max-height:none}
+#app .story-action{margin-bottom:12px}
+#app .name{margin-bottom:5px}
+#app .center .panel,.done{font:14px/1.75 var(--book)}
+#app .paper{font:16px/1.6 var(--book)}
+#app .done h2{font:20px var(--book);margin:10px}
+@media(max-height:680px){
+ #app .bottom .box{height:190px;padding:13px 15px 7px}
+ #app .center:has(.key){padding:0}
+ #app .object.key{width:min(18svh,126px)}
+ #app .object.key:after{font-size:10px}
+ #app .opts button{padding:4px;min-height:40px}
+ #app .object{width:min(30svh,170px)}
+}
+@media(min-width:550px){.worktop{min-height:420px}}
+</style>
+<body data-tone="ink"><div id="art" style="background-image:url(assets/images/office.webp)"></div><div id="veil"></div><main id="app" class="inspect"></main>
+<script src="./js/glow.js?v=06"></script><script src="./js/story.js"></script>
+<script>
+const app=document.querySelector('#app'),D={}
+let seen,marks,current
+// Isolate the sprites from the provided green-screen inventory.
+const src=new Image()
+src.onload=()=>{
+ const c=document.createElement('canvas');c.width=c.height=src.width
+ const ctx=c.getContext('2d');ctx.drawImage(src,0,0)
+ const pixels=ctx.getImageData(0,0,c.width,c.height),a=pixels.data
+ for(let i=0;i<a.length;i+=4){
+  const spill=a[i+1]-Math.max(a[i],a[i+2])
+  if(spill>15){a[i+3]=Math.max(0,255-spill*2.7);a[i+1]-=spill}
+ }
+ ctx.putImageData(pixels,0,0)
+ c.toBlob(blob=>{app.style.setProperty('--atlas','url('+URL.createObjectURL(blob)+')');reset()})
+}
+src.onerror=()=>app.textContent='소품을 불러오지 못했습니다. 새로고침해 주세요.'
+src.src='assets/images/props.webp'
+function txt(ids){return ids.split(' ').map(i=>lines[i].replace(/^\*\*([①-④] )?(이안|조수)\*\*　/,'').replaceAll('**','')).join('\n')}
+function add(id,ids,to,label,face,choices){D[id]={text:txt(ids),to,label,face,choices}}
+function seq(route,to){route.forEach(([id,ids,label,face],i)=>add(id,ids,route[i+1]?.[0]??to,label,face))}
+function opt(id,ids,arr,face){add(id,ids,0,'',face,arr)}
+function replies(pairs,to,label){for(let ids of pairs)add(+ids.split(' ')[0],ids,to,label,'이안 헤일')}
+seq([[211,'211','수첩을 펼친다'],[217,'217','메모 탭을 선택한다'],[223,'223'],[227,'227 228 229'],[231,'231','수첩을 닫는다']],203)
+add(237,'237',243,'포장지를 벗긴다')
+opt(243,'243 245',[['감사합니다. 잘 보관할게요.',249],['이것까지 미리 준비해 두셨어요?',251],['그런데 왜 열쇠가 머그잔 안에…?',253]],'이안 헤일')
+replies(['249','251','253 254 255'],203,'열쇠를 챙긴다')
+add(261,'261 263 264 265',203,'만년필을 돌려준다','이안 헤일')
+add(271,'271 273 275',203,'조사를 마친다','이안 헤일')
+add(238,'237',203,'조사를 마친다')
+D[238].text='포장지를 벗긴 흰 머그잔이다. 안에 있던 열쇠는 잘 챙겨 두었다.'
+const header='<header><div><span class=en>PROLOGUE</span><br>책상 조사 미리보기</div><nav><button onclick="reset()">다시 하기</button><a href="./?v=20">게임으로</a></nav></header>'
+const names=['가죽 수첩','머그잔','만년필','연필'],ids=[211,237,261,271]
+function art(i){return '<i aria-hidden="true" class="item" style="--x:'+i%3*50+'%;--y:'+Math.floor(i/3)*50+'%"></i>'}
+function reset(){seen=new Set();marks=false;desk()}
+function desk(){
+ current=203;app.className='inspect'
+ const k=Number(seen.has(211))+Number(seen.has(237))
+ app.innerHTML=header+'<section class="workspace"><div class="brief"><div>수첩과 머그잔 확인　<b>'+k+' / 2</b></div><button aria-pressed="'+marks+'" onclick="marks=!marks;desk()">'+(marks?'표시 끄기':'조사 위치 보기')+'</button></div><div class="worktop '+(marks?'marked':'')+'">'+ids.map((id,i)=>'<button '+(i===2&&seen.has(id)?'hidden':'')+' class="prop" aria-label="'+names[i]+'" onclick="go('+id+')">'+art(i)+(marks?'<span>'+names[i]+(seen.has(id)?' · 확인':'')+'</span>':'')+'</button>').join('')+'</div><button class="exit" '+(k===2?'onclick="finish()">조사를 마친다':'disabled>책상 위 물건을 눌러 살펴보세요.')+'</button></section>'
+}
+function finish(){app.innerHTML=header+'<section class="panel done" style="margin:auto"><div class="en">PROLOGUE</div><h2>책상 조사 완료</h2><p>가죽 수첩과 사무소 열쇠를 챙겼다.</p><br><button onclick="reset()">다시 살펴보기</button></section>'}
+function go(n){
+ if(n===203){
+  seen.add(current===231?211:[249,251,253,238].includes(current)?237:current)
+  return desk()
+ }
+ if(n===237&&seen.has(237))n=238
+ if(n===211&&seen.has(211))n=217
+ current=n;app.className=''
+ const d=D[n],who=d.face||(/이안\*\*/.test(lines[n])?'이안 헤일':'')
+ const btn=(t,j,c='')=>'<button class="'+c+'" onclick="go('+j+')">'+t+'</button>'
+ const control=d.choices?'<div class="opts">'+d.choices.map(([t,j])=>btn(t,j)).join('')+'</div>':d.label?btn(d.label,d.to,'story-action'):''
+ const idx=n===243?8:n<237?0:n<261?1:n===261?2:3
+ let extra='<div class="object '+(idx===8?'key':'')+'">'+art(idx)+'</div>'
+ if(n===217)extra='<div class="panel">증거　인물　진술　장소　<button onclick="go(223)">메모</button></div>'
+ if(n===223)extra='<div class="paper">개인 메모<hr></div>'
+ app.innerHTML=header+'<section class="center">'+extra+'</section><section class="bottom">'+control+'<div class="box '+(control?'':'talk')+'" '+(control?'':'role="button" tabindex="0" onclick="go('+d.to+')"')+'>'+(who?'<span class="name">'+who+'</span>':'')+'<div id="words"></div>'+(control?'':'<span class="next">다음　▾</span>')+'</div></section>'
+ document.querySelector('#words').textContent=d.text.replace(/^> /,'')
+ app.scrollTop=0
+}
+document.addEventListener('keydown',e=>{if(e.target.matches('.talk')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}})
+</script></body></html>
