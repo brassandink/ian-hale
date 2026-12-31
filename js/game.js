@@ -30,7 +30,11 @@ window.addEventListener('resize',fitWake)
 document.fonts.ready.then(fitWake)
 function esc(t){return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 function fresh(){return {at:0,log:[],seen:{},fav:{},note:'',piles:[0,0,0],sel:0,history:{}}}
-function store(){if(landingPreview||wakePreview)return;try{localStorage.setItem(key,JSON.stringify({g,fast,muted}))}catch{canSave=false}}
+function store(){if(landingPreview||wakePreview)return;try{localStorage.setItem(key,JSON.stringify({g,fast,muted}));canSave=true;return true}catch{canSave=false;return false}}
+function editMemo(value){
+ g.note=value
+ memoStatus(store()?'✓ 저장됨':'저장 실패 · 메모를 따로 복사해 주세요.')
+}
 try{let a=JSON.parse(localStorage.getItem(key));if(a){({g,fast,muted}=a)}}catch{canSave=false}
 function fx(long=false){if(muted)return;try{ctx??=new AudioContext();if(ctx.state=='suspended')ctx.resume();let n=ctx.createBuffer(1,ctx.sampleRate*(long?.32:.11),ctx.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*.115*(1-i/a.length)**2;let node=ctx.createBufferSource(),f=ctx.createBiquadFilter();f.frequency.value=long?900:1700;node.buffer=n;node.connect(f).connect(ctx.destination);node.start()}catch{}}
 function txt(ids){return ids.split(' ').map(i=>lines[i].replace(/^\*\*([①-④] )?(이안|조수)\*\*　/,'').replaceAll('**','')).join('\n')}
@@ -255,7 +259,7 @@ function notebook(i){
  tab=i;let s=g.seen,items=[
  [0,s.key,'2A 열쇠','흰 머그잔에 들어 있던 사무소 열쇠.'],[0,s.photo,'가족사진 · 1988년 여름','이 사진을 찍은 사람을 찾아 주세요.'],[1,true,'이안 헤일','헤일 탐정 사무소의 사설탐정.'],[1,s.client,'에밀리 터너','의뢰인. 사진 가운데 서 있는 아이.'],[2,s.client,'이안 헤일','의뢰인이 부모님의 유품을 정리하다 사진을 발견했다.'],[3,true,'헤일 탐정 사무소','런던 · 제본소 위층 2A'],...[0,1,2].map(j=>[0,s['f'+j],['부모님의 얼굴','아이의 얼굴','맞잡은 손'][j],lines[490+j].split('　')[1]])]
  let cards=items.map(([cat,ok,h,t],j)=>ok&&(cat===i||i===5&&g.fav[j])?'<p>'+btn(g.fav[j]?'★':'☆','favorite('+j+')')+'　'+h+'<br>'+t+(j===1?'<span style="display:block;background:url(assets/images/photo.webp) center/cover;aspect-ratio:1.5;margin-top:12px"></span>':'')+'</p>':'').join('')
- popup('가죽 수첩','<nav class=book-tabs>'+['증거','인물','진술','장소','메모','★'].map((v,j)=>btn(v,'notebook('+j+')',i===j?'on':'')).join('')+'</nav>'+(i===4?'<textarea maxlength=2500 placeholder="기록하고 싶은 내용을 남겨 보세요." oninput="g.note=this.value;store()">'+esc(g.note)+'</textarea><small>입력한 메모는 자동으로 저장됩니다.</small>':cards||'<p>아직 기록이 없습니다.</p>'))
+ popup('가죽 수첩','<nav class=book-tabs>'+['증거','인물','진술','장소','메모','★'].map((v,j)=>btn(v,'notebook('+j+')',i===j?'on':'')).join('')+'</nav>'+(i===4?'<textarea maxlength=2500 placeholder="기록하고 싶은 내용을 남겨 보세요." oninput="editMemo(this.value)">'+esc(g.note)+'</textarea><small id="memo-status" role="status" style="display:block;text-align:right;min-height:1.6em;color:#e4c892">'+(canSave?'':'이 브라우저에서 저장이 제한됩니다.')+'</small>':cards||'<p>아직 기록이 없습니다.</p>'))
 }
 function favorite(j){g.fav[j]=!g.fav[j];store();notebook(tab)}
 function restart(){popup('새 이야기','<p>이전 진행 기록과 개인 메모가 지워집니다. 처음부터 시작할까요?</p><nav>'+btn('취소','modal.close()')+btn('처음부터','start()')+'</nav>')}

@@ -41,20 +41,27 @@ textarea{width:100%;height:100%;resize:none;line-height:30px;padding:0;backgroun
 </style>
 <main><header><div><small>PROLOGUE</small><br>가죽 수첩</div><button id="replay">표지 다시 보기</button><button id="closeBook">닫기</button></header>
 <section><div id="book" class="closed">
-<div id="inside" hidden><nav aria-label="수첩 색인"></nav><div id="sheet"><small>HALE · NOTES</small><h1></h1><div id="entries"></div><div id="page"></div></div></div>
+<div id="inside" hidden><nav aria-label="수첩 색인"></nav><div id="sheet"><small>HALE · NOTES</small><h1></h1><div id="entries"></div><div id="memo-status" role="status" style="font:13px/1.6 dodum;color:#73532a;text-align:right"></div><div id="page"></div></div></div>
 <button id="cover"><i></i><i></i><b>H</b><small>HALE</small><strong>DETECTIVE AGENCY</strong><span>수첩을 펼친다</span></button>
 </div><button id="resume" hidden>가죽 수첩 다시 열기　›</button></section>
 <footer aria-live="polite"></footer></main>
+<script src="js/memo-status.js?v=27"></script>
 <script src="js/glow.js?v=06"></script>
 <script>
 const q=s=>document.querySelector(s), book=q('#book'),cover=q('#cover'),inside=q('#inside'),resume=q('#resume'),closeBtn=q('#closeBook'),entries=q('#entries')
 const titles=['증거','인물','진술','장소','메모','즐겨찾기']
 const records=[['2A 열쇠','흰 머그잔에 들어 있던 사무소 열쇠.'],['이안 헤일','헤일 탐정 사무소의 사설탐정.'],null,['헤일 탐정 사무소','런던, 제본소 위층 2A.']]
 let page=1,memo='',opened=false
+const memoKey='hale.preview.notebook.memo.v1'
+let memoWarning=''
+try{memo=localStorage.getItem(memoKey)??''}catch{memoWarning='이 브라우저에서 저장이 제한됩니다.'}
 const stars=new Set()
 function hint(t){q('footer').textContent=t}
 function draw(i){
  page=i
+ q('#memo-status').hidden=i!==4
+ q('#memo-status').style.minHeight='1.6em'
+ memoStatus(i===4?memoWarning:'')
  q('h1').textContent=titles[i]
  q('#page').textContent='—  0'+(i+1)+'  —'
  q('nav').innerHTML=titles.map((t,j)=>'<button aria-label="'+t+'" aria-pressed="'+(j===i)+'" onclick="draw('+j+')">'+(j===5?'★':t)+'</button>').join('')
@@ -63,8 +70,13 @@ function draw(i){
  if(i===4){
   const area=document.createElement('textarea')
   area.maxLength=2500;area.placeholder='기록하고 싶은 내용을 남겨 보세요.';area.setAttribute('aria-label','개인 메모')
-  area.value=memo;area.oninput=()=>memo=area.value;entries.append(area)
-  hint('미리보기 메모는 새로고침하면 지워져요.')
+  area.value=memo;area.oninput=()=>{
+   memo=area.value
+   try{localStorage.setItem(memoKey,memo);memoWarning=''}
+   catch{memoWarning='저장 실패 · 메모를 따로 복사해 주세요.'}
+   memoStatus(memoWarning||'✓ 저장됨')
+  };entries.append(area)
+  hint('미리보기 메모는 이 브라우저에 본편과 따로 저장돼요.')
  }else{
   for(const id of i===5?stars:[i]){
    if(!records[id])continue
