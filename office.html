@@ -1,0 +1,79 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사무소 둘러보기 · 첫 출근</title>
+<style>
+@font-face{font-family:book;src:url(assets/type/gowun04.woff)}
+@font-face{font-family:label;src:url(assets/type/study-2.woff)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#141312;color:#fff1d5;font:14px/1.85 book,serif;word-break:keep-all}
+main{max-width:520px;height:100svh;min-height:530px;margin:auto;background:linear-gradient(#110f105c,#120f1252),url(assets/images/office.webp) center/cover;padding:14px;display:flex;flex-direction:column;gap:10px}
+button,a{cursor:pointer;font:inherit;color:inherit;background:#111214eb;border:1px solid #b69860a6;min-height:44px;padding:6px;text-decoration:none;text-align:center;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:2px solid #efce89}
+header{display:flex;justify-content:space-between;align-items:center;background:#101114ed;border-bottom:1px solid #c9aa71;padding:8px 12px}
+header div{padding-left:10px;border-left:2px solid #cea963;font:16px/1.5 label}
+small{display:block;letter-spacing:.2em;color:#e4c382;font:11px Georgia;letter-spacing:.2em}
+header button{font-size:13px;border:0;color:#efd39c}
+nav,footer{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+[aria-pressed=true]{background:#dec28d;color:#20180e}
+section{flex:1;min-height:0;display:grid;place-items:center;position:relative}
+.grid{display:grid;grid-template-columns:1fr 1fr;width:100%;padding:12px 6px;gap:14px 3px;background:#151518ec;border-block:1px solid #d2b477}
+.prop{background:none;border:none;display:flex;flex-direction:column;align-items:center;padding:0}
+.item{display:block;width:min(33vw,18svh,166px);aspect-ratio:1;background:var(--atlas) var(--x) var(--y)/300% 300% no-repeat;filter:drop-shadow(1px 5px 4px #10080699);position:relative}
+.done .item:after{content:"✓";position:absolute;right:0;top:0;display:grid;place-items:center;border:1px solid #d1ad68;border-radius:50%;width:23px;height:23px;background:#141313;color:#f5d592;font:16px system-ui}
+.drift{position:absolute;inset:0}
+.drift button{position:absolute;width:42%}
+.drift .item{width:min(29vw,16svh,138px)}
+.drift span{background:#111215eb;border-bottom:1px solid #bd9e65;padding:2px 13px}
+.drift button:nth-child(1){top:1%;left:0}
+.drift button:nth-child(2){bottom:0;right:3%}
+.drift button:nth-child(3){bottom:14%;left:0}
+.drift button:nth-child(4){right:0;top:8%}
+footer button{color:#f1ce92}
+.focus .item{width:min(55vw,32svh,235px)}
+.box{padding:16px;text-align:left;border:0;border-top:1px solid #d4af72;min-height:150px;white-space:pre-line}
+.box b{display:block;font:16px label;color:#eacb93;border-left:2px solid;padding-left:10px;margin-bottom:10px}
+.box em{display:block;text-align:right;color:#eacb93;font:14px label;margin-top:12px}
+.monogram{border:3px double #d1b274;border-radius:50%;background:#142124ed;text-align:center;color:#e8c68b;padding:16px;width:110px;font:42px Georgia}
+.monogram small{margin-top:5px}
+</style>
+<main id="app">소품을 준비하고 있어요.</main>
+<script src="js/glow.js?v=06"></script><script src="js/story.js"></script>
+<script>
+const app=document.querySelector('#app'),seen=new Set()
+let mode='D',active=-1,reply=false
+const objects=[['벽시계',4,[293,295],[299,300,301]],['추리소설',5,[343],[345]],['가죽 소파',6,[359],[361]],['벽난로',7,[377],[379,381,383]]]
+function reset(){active=-1;reply=false;render()}
+function switchTo(m){mode=m;reset()}
+function inspect(i){active=i;reply=false;render()}
+function advance(){if(reply){seen.add(active);reset()}else{reply=true;render()}}
+function render(){
+ const header='<header><div><small>PROLOGUE</small>사무소 둘러보기</div><button onclick="seen.clear();reset()">다시 보기</button></header>'
+ const nav='<nav>'+['B','D'].map(m=>'<button aria-pressed="'+(m===mode)+'" onclick="switchTo(\''+m+'\')">'+(m==='B'?'B　소품 모아 보기':'D　배경 위에 배치')+'</button>').join('')+'</nav>'
+ let body=''
+ if(active<0){
+  body='<section><div class="'+(mode==='B'?'grid':'drift')+'">'+objects.map(([name,index],i)=>'<button class="prop '+(seen.has(i)?'done':'')+'" aria-label="'+name+(seen.has(i)?' 확인 완료':'')+'" onclick="inspect('+i+')">'+art(index)+'<span>'+name+'</span></button>').join('')+'</div></section><footer><a href="explore.html?v=23">내 책상으로</a><button onclick="active=4;render()">이안에게 돌아간다</button></footer>'
+ }else if(active===4){
+  body='<section></section><button class="box" onclick="reset()">사무소 둘러보기를 마쳤습니다.<em>비교 화면으로　↻</em></button>'
+ }else{
+  const [name,index,desc,answer]=objects[active]
+  const text=(reply?answer:desc).map(i=>lines[i].replace('**이안**　','')).join('\n')
+  body='<section class="focus">'+(reply?'<div class="monogram">H<small>IAN HALE</small></div>':art(index))+'</section><button class="box" onclick="advance()">'+(reply?'<b>이안 헤일</b>':'')+text+'<em>'+(reply?'조사를 마친다':'다음')+'　▾</em></button>'
+ }
+ app.innerHTML=header+nav+body
+}
+// Isolate the sprites from the provided green-screen inventory.
+const src=new Image()
+src.onload=()=>{
+ const c=document.createElement('canvas');c.width=c.height=src.width
+ const ctx=c.getContext('2d');ctx.drawImage(src,0,0)
+ const pixels=ctx.getImageData(0,0,c.width,c.height),a=pixels.data
+ for(let i=0;i<a.length;i+=4){
+  const spill=a[i+1]-Math.max(a[i],a[i+2])
+  if(spill>15){a[i+3]=Math.max(0,255-spill*2.7);a[i+1]-=spill}
+ }
+ ctx.putImageData(pixels,0,0)
+ c.toBlob(blob=>{app.style.setProperty('--atlas','url('+URL.createObjectURL(blob)+')');reset()})
+}
+src.onerror=()=>app.textContent='소품을 불러오지 못했습니다. 새로고침해 주세요.'
+src.src='assets/images/props.webp'
+function art(i){return '<i aria-hidden="true" class="item" style="--x:'+i%3*50+'%;--y:'+Math.floor(i/3)*50+'%"></i>'}
+</script></html>
