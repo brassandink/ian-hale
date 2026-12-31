@@ -117,7 +117,7 @@ function title(){app.innerHTML='<section class="title"><div class=crest>H</div><
 function goal(n){return n<26?'채용 지원서':n<55?'받은 편지함':n<87?'2월 8일 월요일 · 런던':n<181?'오전 9시 50분 · 첫 출근':n<203?'책상 위의 서류 정리':n<287?'수첩과 머그잔 확인':n<391?'사무소 둘러보기':n<442?'첫 번째 업무':n<486?'의뢰 내용 확인':n<522?'가족사진 조사':'첫 조사 완료'}
 function lineNav(n,hasControls){
  const prev=g.trail?.length?btn('◂　이전','event.stopPropagation();previousLine()','prev'):''
- const next=hasControls?'':'<button class="next">'+(n===99?'삽화 보기':'다음')+'　▾</button>'
+ const next=hasControls?'':'<button class="next">다음　▾</button>'
  return prev||next?'<div class="line-nav">'+prev+next+'</div>':''
 }
 function render(showFiled=false){
