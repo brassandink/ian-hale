@@ -414,3 +414,8 @@ header nav a.gold{align-self:center;padding:0 6px}
 #wake-scene.visible{opacity:1;transition:opacity .65s ease-in-out}
 #wake-scene img{position:absolute;left:50%;top:var(--wake-y,38%);transform:translate(-50%,-50%);width:min(calc(100% - 40px),calc((var(--wake-h,50svh) - 22px)*1.504),1100px);height:auto;aspect-ratio:764/508}
 @media(prefers-reduced-motion:reduce){#wake-scene,#wake-scene.visible{transition:none}}
+
+.line-nav{display:flex;align-items:center;flex:none;margin-top:4px}
+.bottom .line-nav button{font:13px system-ui;color:#e2c186;letter-spacing:.08em;background:none;border:0;min-height:40px;padding:0 8px;margin:0;width:auto;box-shadow:none}
+.bottom .line-nav .next{margin-left:auto}
+.line-nav button:focus-visible{outline:1px solid #e2c186}

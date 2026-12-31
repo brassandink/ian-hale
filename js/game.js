@@ -15,9 +15,9 @@ function fitWake(){
  wakeLayer.style.setProperty('--wake-h',Math.max(0,bottom-top)+'px')
 }
 function updateWake(n){
- showingWake=n===99||n===103
+ showingWake=n===100||n===103
  if(!showingWake)wakeLayer.classList.remove('visible')
- if((n===87||n===91||showingWake)&&!wakeImage.hasAttribute('src'))wakeImage.src=artUrls.wake
+ if((n===87||n===91||n===99||showingWake)&&!wakeImage.hasAttribute('src'))wakeImage.src=artUrls.wake
  wakeLayer.setAttribute('aria-hidden',String(!showingWake))
 }
 function revealWake(){
@@ -37,7 +37,7 @@ function txt(ids){return ids.split(' ').map(i=>lines[i].replace(/^\*\*([①-④]
 function add(id,ids,to,label,face,choices){D[id]={text:txt(ids),to,label,face,choices}}
 function seq(route,to){route.forEach(([id,ids,label,face],i)=>add(id,ids,route[i+1]?.[0]??to,label,face))}
 function opt(id,ids,arr,face){add(id,ids,0,'',face,arr)}
-seq([[55,'55'],[59,'59 61'],[65,'65','건물 안으로 들어간다'],[71,'71 73'],[77,'77','사무소에 들어간다'],[87,'87'],[91,'91 93'],[99,'99'],[103,'103 105','','이안 헤일']],111)
+seq([[55,'55'],[59,'59 61'],[65,'65','건물 안으로 들어간다'],[71,'71 73'],[77,'77','사무소에 들어간다'],[87,'87'],[91,'91 93'],[99,'99'],[100,'99'],[103,'103 105','','이안 헤일']],111)
 opt(111,'111',[['좋은 아침입니다.',115],['혹시 제가 너무 일찍 왔나요?',118],['조금 더 주무셔도 되는데요.',122]])
 function replies(pairs,to,label){for(let ids of pairs)add(+ids.split(' ')[0],ids,to,label,'이안 헤일')}
 replies(['115 116','118 119 120','122 123 124'],128)
@@ -73,8 +73,20 @@ add(517,'517 519',522,'첫 조사 마치기','이안 헤일')
 function btn(t,act,c=''){return '<button class="'+c+'" onclick="'+act+'">'+t+'</button>'}
 function jump(t,n,c=''){return btn(t,'go('+n+')',c)}
 function shell(t){return '<section class=center>'+t+'</section>'}
+// Undo only consecutive dialogue screens, never completed interactions.
+function previousLine(){
+ const step=g.trail?.pop()
+ if(!step)return
+ g.log.splice(-step.count,step.count)
+ g.log.unshift(...step.trimmed)
+ g.at=step.at
+ store()
+ render()
+ if(skip)skip()
+}
 function go(n){
- if(landingPreview&&n===87){location.href="./?v=19";return}
+ if(wakePreview&&n===91){skip=null;g=fresh();g.at=91;render();return}
+ if(landingPreview&&n===87){location.href="./?v=24";return}
  if(skip){skip();return}
  let prev=g.at;
  if(prev===231)g.seen.book=true;
@@ -86,17 +98,28 @@ function go(n){
  if(n===466)back=false;
  if(n===474)g.seen.client=true;
  if(n===452||n===486)g.find='';
+ const before=g.log.length
  if(D[prev]?.choices)g.log.push('조수  ·  '+D[prev].choices.find(v=>v[1]===n)?.[0]);
- if(D[n])g.log.push(D[n].text);
- if(g.log.length>120)g.log.splice(0,g.log.length-120);
+ if(D[n]&&n!==100)g.log.push(D[n].text)
+ const count=g.log.length-before
+ const trimmed=g.log.splice(0,Math.max(0,g.log.length-120))
+ if(D[prev]&&D[n]&&n<442&&n>prev){
+  g.trail??=[]
+  g.trail.push({at:prev,count,trimmed})
+ }else g.trail=[]
  g.at=n;marks=false;back=false;zoom=1;store();render();if([181,203,217,442,452,486,522].includes(n))fx(true)
 }
 D[238]={text:'포장지를 벗긴 흰 머그잔이다. 안에 들어 있던 사무소 열쇠는 잘 챙겨 두었다.',to:203,label:'조사를 마친다'};D[360]={text:txt('359 361'),face:'이안 헤일',to:287,label:'조사를 마친다'}
 function start(){modal.close();home=false;g=fresh();store();render()}
 function submitApp(ev){ev.preventDefault();let f=new FormData(ev.target);if(!f.get('first').trim()||!f.get('last').trim()){ev.target.querySelector('small').textContent='성과 이름을 입력해 주세요.';return}
 g.first=f.get('first').trim();g.last=f.get('last').trim();g.gender=f.get('gender');fx();sendMailScene(()=>go(26))}
-function title(){app.innerHTML='<section class="title"><div class=crest>H</div><div class="rule en">LONDON · 2027</div><h1>헤일 탐정 사무소</h1><div class=en style="margin:8px 0 37px">HALE DETECTIVE AGENCY</div>'+(g?btn('이어하기','home=false;render()'):'')+btn('새 이야기',g?'restart()':'start()')+btn('환경 설정','settings()')+'<small>첫 출근　·　체험판  0.19</small>'+(canSave?'':'<small>현재 환경에서는 진행 기록을 저장할 수 없어요.</small>')+'</section>'}
+function title(){app.innerHTML='<section class="title"><div class=crest>H</div><div class="rule en">LONDON · 2027</div><h1>헤일 탐정 사무소</h1><div class=en style="margin:8px 0 37px">HALE DETECTIVE AGENCY</div>'+(g?btn('이어하기','home=false;render()'):'')+btn('새 이야기',g?'restart()':'start()')+btn('환경 설정','settings()')+'<small>첫 출근　·　체험판  0.24</small>'+(canSave?'':'<small>현재 환경에서는 진행 기록을 저장할 수 없어요.</small>')+'</section>'}
 function goal(n){return n<26?'채용 지원서':n<55?'받은 편지함':n<87?'2월 8일 월요일 · 런던':n<181?'오전 9시 50분 · 첫 출근':n<203?'책상 위의 서류 정리':n<287?'수첩과 머그잔 확인':n<391?'사무소 둘러보기':n<442?'첫 번째 업무':n<486?'의뢰 내용 확인':n<522?'가족사진 조사':'첫 조사 완료'}
+function lineNav(n,hasControls){
+ const prev=g.trail?.length?btn('◂　이전','event.stopPropagation();previousLine()','prev'):''
+ const next=hasControls?'':'<button class="next">'+(n===99?'삽화 보기':'다음')+'　▾</button>'
+ return prev||next?'<div class="line-nav">'+prev+next+'</div>':''
+}
 function render(showFiled=false){
  if(!home && g.at===181 && g.piles.every(Boolean) && !showFiled){go(191);return}
  drag=null;
@@ -111,8 +134,8 @@ function render(showFiled=false){
   return
  }
  let hd='<header><div><span class=en>'+(n<442?'PROLOGUE':'CASE 01')+'</span><br>'+goal(n)+'</div><nav>'+(g.log.length?btn('대사록','logbook()'):'')+(g.seen.book?btn('수첩','notebook(0)'):'')+btn('메뉴','settings()')+'</nav></header>'
- if(landingPreview)hd='<header><div><span class=en>PROLOGUE</span><br>'+goal(n)+'</div><nav>'+btn('계단참','skip=null;go(71)')+'<a href="./?v=19" class="gold">게임으로</a></nav></header>'
- if(wakePreview)hd='<header><div><span class=en>PROLOGUE</span><br>첫 출근</div><nav>'+btn('다시 보기','skip=null;go(91)')+'<a href="./?v=19" class="gold">게임으로</a></nav></header>'
+ if(landingPreview)hd='<header><div><span class=en>PROLOGUE</span><br>'+goal(n)+'</div><nav>'+btn('계단참','skip=null;go(71)')+'<a href="./?v=24" class="gold">게임으로</a></nav></header>'
+ if(wakePreview)hd='<header><div><span class=en>PROLOGUE</span><br>첫 출근</div><nav>'+btn('다시 보기','skip=null;go(91)')+'<a href="./?v=24" class="gold">게임으로</a></nav></header>'
  let body=''
  if(wakePreview&&n===111)body='<section class="bottom"><div class="box talk" role="button" tabindex="0" onclick="go(91)"><div id="words"></div><span class="next">다시 보기　↻</span></div></section>'
  else if(n===0)body=applicationMail()
@@ -128,16 +151,16 @@ function render(showFiled=false){
  const action=!d.choices&&d.label;
  const controls=d.choices?'<div class=opts>'+d.choices.map(([t,i])=>jump(t,i)).join('')+'</div>':
   action?jump(landingPreview?'미리보기 마치기':d.label,d.to,'story-action'):'';
- const advance=action?'onclick="if(skip)skip()"':d.choices?'':'role=button tabindex=0 onclick="go('+d.to+')"';
+ const advance=action?'onclick="if(skip)skip()"':d.choices?'':'onclick="go('+d.to+')"';
  body=(extra?shell(extra):'')+'<section class=bottom>'+controls+
   '<div class="box '+(d.choices||action?'':'talk')+'" '+advance+'>'+
   (who?'<span class=name>'+who+'</span>':'')+'<div id=words style="white-space:pre-line"></div>'+
-  (d.choices||action?'':'<span class=next>다음　▾</span>')+'</div></section>'
+  lineNav(n,d.choices||action)+'</div></section>'
  }
  app.innerHTML=hd+body;revealWake();if(n<55)app.scrollTop=0;
  if(n===444) $('.bottom').classList.add('enter-case');
  let words=$('#words');if(words){let t=D[n].text.replace(/^> /,'');words.textContent=t;
- if(!fast&&!D[n].choices){
+ if(!fast&&n!==100&&!D[n].choices){
  const action=$('.story-action');
  if(action)action.hidden=true;
  words.textContent='';let i=0;skip=()=>{clearInterval(typing);words.textContent=t;if(action)action.hidden=false;skip=null};typing=setInterval(()=>{words.textContent=t.slice(0,++i);if(i>=t.length)skip()},25)}}
@@ -259,7 +282,7 @@ function readingControls(){
  <button onclick="setReading(14)">기본</button></div>
  <div class="reading-sample">“사진 한 장을 보여드리겠습니다.”</div>`
 }
-function settings(){popup('메뉴','<p>헤일 탐정 사무소　·　체험판 0.19</p>'+readingControls()+'<nav>'+btn('글자 출력　'+(fast?'즉시':'차례로'),'fast=!fast;if(skip)skip();store();settings()')+btn('종이 효과음　'+(muted?'꺼짐':'켜짐'),'muted=!muted;store();settings()')+'</nav>'+(home?'':'<nav>'+btn('저장 후 타이틀','store();modal.close();home=true;render()')+btn('처음부터','restart()')+'</nav>')+'<p class=small>'+(canSave?'진행 상황을 이 브라우저에 자동 저장합니다.':'저장이 제한된 환경입니다. 창을 닫으면 진행이 사라집니다.')+'<br>화면의 대화창을 누르거나 Enter 키로 다음 내용을 읽습니다. 글자가 나오는 중에는 한 번 눌러 문장을 완성합니다. 황동색 테두리의 행동 버튼이 나타나면 버튼을 눌러 진행합니다.</p><p class=small>프롤로그와 CASE 01 첫 사진 조사까지의 개발용 체험판입니다. 이미지와 효과음은 임시 자료입니다.</p>')}
+function settings(){popup('메뉴','<p>헤일 탐정 사무소　·　체험판 0.24</p>'+readingControls()+'<nav>'+btn('글자 출력　'+(fast?'즉시':'차례로'),'fast=!fast;if(skip)skip();store();settings()')+btn('종이 효과음　'+(muted?'꺼짐':'켜짐'),'muted=!muted;store();settings()')+'</nav>'+(home?'':'<nav>'+btn('저장 후 타이틀','store();modal.close();home=true;render()')+btn('처음부터','restart()')+'</nav>')+'<p class=small>'+(canSave?'진행 상황을 이 브라우저에 자동 저장합니다.':'저장이 제한된 환경입니다. 창을 닫으면 진행이 사라집니다.')+'<br>화면의 대화창을 누르거나 Enter 키로 다음 내용을 읽습니다. 글자가 나오는 중에는 한 번 눌러 문장을 완성합니다. 황동색 테두리의 행동 버튼이 나타나면 버튼을 눌러 진행합니다.</p><p class=small>프롤로그와 CASE 01 첫 사진 조사까지의 개발용 체험판입니다. 이미지와 효과음은 임시 자료입니다.</p>')}
 document.onkeydown=e=>{if(modal.open||e.repeat||home||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(['Enter',' '].includes(e.key)){const next=$('.talk, .story-action');if(next){e.preventDefault();next.click()}}}
 if(wakePreview){g=fresh();g.at=91;home=false;fast=false}
 if(landingPreview){g=fresh();g.at=71;home=false;fast=true}
