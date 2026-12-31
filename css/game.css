@@ -430,3 +430,15 @@ header nav a.gold{align-self:center;padding:0 6px}
 button.ian-dot{position:relative}
 button.ian-dot::after{content:'';position:absolute;top:5px;right:3px;width:6px;height:6px;border-radius:50%;background:#edc780;box-shadow:0 0 0 1px #49341d}
 #modal .ian-tag{display:inline-block;font:13px/1.7 "Gowun Batang",serif;color:#edcc91;margin-left:8px;border-bottom:1px solid #b59967a6}
+
+/* Keep the chapter and scene readable even in narrow desktop windows. */
+@media (min-width:651px), (min-width:381px) and (hover:hover) and (pointer:fine){
+ body[data-tone=ink] #app header>div{
+  font-size:clamp(15px, 13px + .25vw, 17px);
+  line-height:1.42;
+ }
+ body[data-tone=ink] #app header>div .en{
+  font-size:clamp(14px, 12px + .25vw, 16px);
+  letter-spacing:.16em;
+ }
+}
