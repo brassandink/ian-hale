@@ -419,3 +419,10 @@ header nav a.gold{align-self:center;padding:0 6px}
 .bottom .line-nav button{font:13px system-ui;color:#e2c186;letter-spacing:.08em;background:none;border:0;min-height:40px;padding:0 8px;margin:0;width:auto;box-shadow:none}
 .bottom .line-nav .next{margin-left:auto}
 .line-nav button:focus-visible{outline:1px solid #e2c186}
+
+[data-tone=ink] #app header nav button.to-home{display:grid;place-items:center;padding:0;min-height:44px;color:#eed198}
+@media(max-width:450px){
+ #app header:has(.to-home){gap:2px;padding-inline:5px}
+ [data-tone=ink] #app header nav:has(.to-home) button{padding-inline:5px;font-size:12px}
+ #app header:has(.to-home) .en{letter-spacing:.08em}
+}

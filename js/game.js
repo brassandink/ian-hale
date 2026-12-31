@@ -116,8 +116,23 @@ function go(n){
 D[238]={text:'포장지를 벗긴 흰 머그잔이다. 안에 들어 있던 사무소 열쇠는 잘 챙겨 두었다.',to:203,label:'조사를 마친다'};D[360]={text:txt('359 361'),face:'이안 헤일',to:287,label:'조사를 마친다'}
 function start(){modal.close();home=false;g=fresh();store();render()}
 function submitApp(ev){ev.preventDefault();let f=new FormData(ev.target);if(!f.get('first').trim()||!f.get('last').trim()){ev.target.querySelector('small').textContent='성과 이름을 입력해 주세요.';return}
-g.first=f.get('first').trim();g.last=f.get('last').trim();g.gender=f.get('gender');fx();sendMailScene(()=>go(26))}
-function title(){app.innerHTML='<section class="title"><div class=crest>H</div><div class="rule en">LONDON · 2027</div><h1>헤일 탐정 사무소</h1><div class=en style="margin:8px 0 37px">HALE DETECTIVE AGENCY</div>'+(g?btn('이어하기','home=false;render()'):'')+btn('새 이야기',g?'restart()':'start()')+btn('환경 설정','settings()')+'<small>첫 출근　·　체험판  0.24</small>'+(canSave?'':'<small>현재 환경에서는 진행 기록을 저장할 수 없어요.</small>')+'</section>'}
+delete g.draft;g.first=f.get('first').trim();g.last=f.get('last').trim();g.gender=f.get('gender');fx();sendMailScene(()=>go(26))}
+function returnHome(){
+ if(g.at===0){
+  const form=app.querySelector('form.mail')
+  if(form)g.draft=Object.fromEntries(new FormData(form))
+ }
+ if(store())showHome()
+ else popup('저장할 수 없습니다','<p>지금은 홈에서 이어할 수 있지만 새로고침하면 진행 상황을 잃을 수 있어요.</p>'+btn('그래도 홈으로','showHome()'))
+}
+function showHome(){
+ modal.close()
+ home=true
+ render()
+ app.scrollTop=0
+}
+const homeButton='<button type="button" class="to-home" aria-label="홈으로" title="홈으로" onclick="returnHome()"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9"/></svg></button>'
+function title(){app.innerHTML='<section class="title"><div class=crest>H</div><div class="rule en">LONDON · 2027</div><h1>헤일 탐정 사무소</h1><div class=en style="margin:8px 0 37px">HALE DETECTIVE AGENCY</div>'+(g?btn('이어하기','home=false;render()'):'')+btn('새 이야기',g?'restart()':'start()')+btn('환경 설정','settings()')+'<small>첫 출근　·　체험판  0.28</small>'+(canSave?'':'<small>현재 환경에서는 진행 기록을 저장할 수 없어요.</small>')+'</section>'}
 function goal(n){return n<26?'채용 지원서':n<55?'받은 편지함':n<87?'2월 8일 월요일 · 런던':n<181?'오전 9시 50분 · 첫 출근':n<203?'책상 위의 서류 정리':n<287?'수첩과 머그잔 확인':n<391?'사무소 둘러보기':n<442?'첫 번째 업무':n<486?'의뢰 내용 확인':n<522?'가족사진 조사':'첫 조사 완료'}
 function lineNav(n,hasControls){
  const prev=g.trail?.length?btn('◂　이전','event.stopPropagation();previousLine()','prev'):''
@@ -134,10 +149,10 @@ function render(showFiled=false){
  app.className=home?'home':n<55||[181,203,442,452,486,522].includes(n)?'inspect':'';
  if(home){title();return}
  if(n===442){
-  app.innerHTML=shell('<section class="panel break-card"><div class="en rule">PROLOGUE</div><p>첫 출근　·　프롤로그 완료</p><hr><div class="en gold">CASE 01</div><h2>사진을 찍은 사람</h2><i>The One Behind the Camera</i><nav>'+btn('홈으로','home=true;render()')+jump('계속 진행하기',444,'primary')+'</nav><small>'+(canSave?'진행 상황을 저장했습니다.':'이 브라우저에서는 저장이 제한됩니다.')+'</small></section>')
+  app.innerHTML=shell('<section class="panel break-card"><div class="en rule">PROLOGUE</div><p>첫 출근　·　프롤로그 완료</p><hr><div class="en gold">CASE 01</div><h2>사진을 찍은 사람</h2><i>The One Behind the Camera</i><nav>'+btn('홈으로','returnHome()')+jump('계속 진행하기',444,'primary')+'</nav><small>'+(canSave?'진행 상황을 저장했습니다.':'이 브라우저에서는 저장이 제한됩니다.')+'</small></section>')
   return
  }
- let hd='<header><div><span class=en>'+(n<442?'PROLOGUE':'CASE 01')+'</span><br>'+goal(n)+'</div><nav>'+(g.log.length?btn('대사록','logbook()'):'')+(g.seen.book?btn('수첩','notebook(0)'):'')+btn('메뉴','settings()')+'</nav></header>'
+ let hd='<header><div><span class=en>'+(n<442?'PROLOGUE':'CASE 01')+'</span><br>'+goal(n)+'</div><nav>'+(g.log.length?btn('대사록','logbook()'):'')+(g.seen.book?btn('수첩','notebook(0)'):'')+btn('메뉴','settings()')+homeButton+'</nav></header>'
  if(landingPreview)hd='<header><div><span class=en>PROLOGUE</span><br>'+goal(n)+'</div><nav>'+btn('계단참','skip=null;go(71)')+'<a href="./?v=24" class="gold">게임으로</a></nav></header>'
  if(wakePreview)hd='<header><div><span class=en>PROLOGUE</span><br>첫 출근</div><nav>'+btn('다시 보기','skip=null;go(91)')+'<a href="./?v=24" class="gold">게임으로</a></nav></header>'
  let body=''
@@ -148,7 +163,7 @@ function render(showFiled=false){
  else if(n===203)body=desk()
  else if(n===287)body=shell('<div class="panel"><div class=en>2A　·　HALE</div><h2>사무소 둘러보기</h2><div class=rule>✧</div><div class=things>'+[[293,'현관 쪽 벽시계',g.seen[327]||g.seen[335]],[343,'추리소설',g.seen[349]||g.seen[351]],[359,'가죽 소파',g.seen.sofa],[377,'벽난로',g.seen[377]]].map(([i,t,v])=>jump(t+(v?' ✓':''),i)).join('')+'</div><br><div class=actions>'+jump('내 책상',203)+jump('이안에게 돌아간다',391,'primary')+'</div></div>')
  else if(n===452||n===486)body=photo()
- else if(n===522)body=shell('<div class=panel><div class="rule en">SCENE　01</div><h2>첫 조사를 마쳤습니다</h2><p>다음 장면　·　기억 속의 오빠</p><p class=small>이번 체험판은 에밀리와의 면담 직전까지입니다.</p><br><nav>'+jump('사진 다시 조사하기',486)+btn('타이틀로','home=true;render()')+'</nav></div>')
+ else if(n===522)body=shell('<div class=panel><div class="rule en">SCENE　01</div><h2>첫 조사를 마쳤습니다</h2><p>다음 장면　·　기억 속의 오빠</p><p class=small>이번 체험판은 에밀리와의 면담 직전까지입니다.</p><br><nav>'+jump('사진 다시 조사하기',486)+btn('홈으로','returnHome()')+'</nav></div>')
  else{
  let d=D[n],who=d.face||(/이안\*\*/.test(lines[n])?'이안 헤일':'');
  let extra=n===71?'<img class="landing-art" src="./assets/images/landing.webp" alt="나무 계단을 올라 마주한 두 문. 왼쪽 2A에 황동 명패가 달려 있다. 오른쪽은 2B.">':[211,237,261,271].includes(n)?'<div class=avatar><svg viewBox="0 0 180 140">'+drawings[[211,237,261,271].indexOf(n)]+'</svg></div>':n===77?'<div class=plaque><b>2A</b><br>HALE DETECTIVE AGENCY</div>':n===217?'<div class=panel>증거　인물　진술　장소　<span class=gold>메모</span></div>':n===223?'<div class=paper>✎　개인 메모<hr>　　　　　　　　　</div>':n===243?'<div class=plaque><svg width="101" height="27" viewBox="0 0 110 28"><circle cx="15" cy="14" r="11" stroke="#48321b" stroke-width="5" fill="none"/><path d="M26 14H96m-5 0v12m-13-12v8" stroke="#48321b" stroke-width="6"/></svg>　2A</div>':n===293||n>=319&&n<=323?'<div style="font:84px Georgia;border-radius:50%;color:#efe4cb;display:inline-block;background:#302019;border:5px double #bd9b66;padding:10px">◷</div>':'';
@@ -161,7 +176,11 @@ function render(showFiled=false){
   (who?'<span class=name>'+who+'</span>':'')+'<div id=words style="white-space:pre-line"></div>'+
   lineNav(n,d.choices||action)+'</div></section>'
  }
- app.innerHTML=hd+body;revealWake();if(n<55)app.scrollTop=0;
+ app.innerHTML=hd+body
+ if(n===0&&g.draft){
+  for(const field of app.querySelectorAll('form.mail [name]'))field.value=g.draft[field.name]??''
+ }
+ revealWake();if(n<55)app.scrollTop=0;
  if(n===444) $('.bottom').classList.add('enter-case');
  let words=$('#words');if(words){let t=D[n].text.replace(/^> /,'');words.textContent=t;
  if(!fast&&n!==100&&!D[n].choices){
@@ -286,7 +305,7 @@ function readingControls(){
  <button onclick="setReading(14)">기본</button></div>
  <div class="reading-sample">“사진 한 장을 보여드리겠습니다.”</div>`
 }
-function settings(){popup('메뉴','<p>헤일 탐정 사무소　·　체험판 0.24</p>'+readingControls()+'<nav>'+btn('글자 출력　'+(fast?'즉시':'차례로'),'fast=!fast;if(skip)skip();store();settings()')+btn('종이 효과음　'+(muted?'꺼짐':'켜짐'),'muted=!muted;store();settings()')+'</nav>'+(home?'':'<nav>'+btn('저장 후 타이틀','store();modal.close();home=true;render()')+btn('처음부터','restart()')+'</nav>')+'<p class=small>'+(canSave?'진행 상황을 이 브라우저에 자동 저장합니다.':'저장이 제한된 환경입니다. 창을 닫으면 진행이 사라집니다.')+'<br>화면의 대화창을 누르거나 Enter 키로 다음 내용을 읽습니다. 글자가 나오는 중에는 한 번 눌러 문장을 완성합니다. 황동색 테두리의 행동 버튼이 나타나면 버튼을 눌러 진행합니다.</p><p class=small>프롤로그와 CASE 01 첫 사진 조사까지의 개발용 체험판입니다. 이미지와 효과음은 임시 자료입니다.</p>')}
+function settings(){popup('메뉴','<p>헤일 탐정 사무소　·　체험판 0.28</p>'+readingControls()+'<nav>'+btn('글자 출력　'+(fast?'즉시':'차례로'),'fast=!fast;if(skip)skip();store();settings()')+btn('종이 효과음　'+(muted?'꺼짐':'켜짐'),'muted=!muted;store();settings()')+'</nav>'+(home?'':'<nav>'+btn('홈으로','returnHome()')+btn('처음부터','restart()')+'</nav>')+'<p class=small>'+(canSave?'진행 상황을 이 브라우저에 자동 저장합니다.':'저장이 제한된 환경입니다. 창을 닫으면 진행이 사라집니다.')+'<br>화면의 대화창을 누르거나 Enter 키로 다음 내용을 읽습니다. 글자가 나오는 중에는 한 번 눌러 문장을 완성합니다. 황동색 테두리의 행동 버튼이 나타나면 버튼을 눌러 진행합니다.</p><p class=small>프롤로그와 CASE 01 첫 사진 조사까지의 개발용 체험판입니다. 이미지와 효과음은 임시 자료입니다.</p>')}
 document.onkeydown=e=>{if(modal.open||e.repeat||home||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;if(['Enter',' '].includes(e.key)){const next=$('.talk, .story-action');if(next){e.preventDefault();next.click()}}}
 if(wakePreview){g=fresh();g.at=91;home=false;fast=false}
 if(landingPreview){g=fresh();g.at=71;home=false;fast=true}
