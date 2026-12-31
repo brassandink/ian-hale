@@ -442,3 +442,19 @@ button.ian-dot::after{content:'';position:absolute;top:5px;right:3px;width:6px;h
   letter-spacing:.16em;
  }
 }
+
+#wake-scene.visible img{z-index:1}
+#app:has(+ dialog) .art-notice{pointer-events:none}
+#wake-scene.visible img{pointer-events:auto;cursor:pointer}
+
+.art-notice{font:13px/1.6 "Gowun Batang",serif;text-align:center;padding:4px 0;color:#f1e6d4;animation:artMessage 3.5s both}
+.art-notice strong{color:#e6c287;font-weight:400}
+@keyframes artMessage{0%{opacity:0}12%,87%{opacity:1}100%{opacity:0}}
+.art-view{margin:20px 6px;text-align:center;color:#ebce94}
+.art-view img{width:100%;max-height:58svh;object-fit:contain;outline:1px solid #c1a16e;outline-offset:4px;margin-bottom:10px}
+
+#wake-scene{z-index:0}
+#app{position:relative}
+body:has(#wake-scene.visible) #app{pointer-events:none}
+body:has(#wake-scene.visible) #app :is(header,.bottom){pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.art-notice{animation:none}}
