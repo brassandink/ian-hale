@@ -27,11 +27,13 @@ function registerArt(){
   store()
   try{localStorage.setItem(galleryKey,'1')}catch{}
  }
- const notice=document.createElement('div')
+ const notice=document.createElement('aside')
  notice.className='art-notice'
  notice.setAttribute('role','status')
  notice.innerHTML='<strong>✦　특별 삽화가 등록되었습니다.</strong><br>메뉴에서 다시 볼 수 있습니다.'
- app.querySelector('.line-nav').before(notice)
+ app.querySelector('header').append(notice)
+ wakeLayer.dataset.notice='yes'
+ fitWake()
  setTimeout(()=>notice.remove(),3500)
 }
 function hideArt(){
@@ -54,14 +56,14 @@ function hideArt(){
 wakeImage.addEventListener('click',hideArt)
 function fitWake(){
  if(!showingWake)return
- const top=app.querySelector('header').getBoundingClientRect().bottom
+ const top=app.querySelector('header').getBoundingClientRect().bottom+(wakeLayer.dataset.notice==='yes'?68:0)
  const bottom=app.querySelector('.box').getBoundingClientRect().top
  wakeLayer.style.setProperty('--wake-y',(top+bottom)/2+'px')
  wakeLayer.style.setProperty('--wake-h',Math.max(0,bottom-top)+'px')
 }
 function updateWake(n){
  showingWake=n===100&&!g.wakeClosed
- if(!showingWake)wakeLayer.classList.remove('visible')
+ if(!showingWake){wakeLayer.classList.remove('visible');delete wakeLayer.dataset.notice}
  if((n===87||n===91||n===99||showingWake)&&!wakeImage.hasAttribute('src'))wakeImage.src=artUrls.wake
  wakeLayer.setAttribute('aria-hidden',String(!showingWake))
 }
@@ -132,6 +134,7 @@ function previousLine(){
  g.log.splice(-step.count,step.count)
  g.log.unshift(...step.trimmed)
  g.at=step.at
+ if(g.at===217)g.tutorialTab=1
  store()
  render()
  if(skip)skip()
@@ -144,7 +147,9 @@ function go(n){
  if(landingPreview&&n===87){location.href="./?v=35";return}
  if(skip){skip();return}
  let prev=g.at;
- if(prev===231){g.seen.book=true;g.lastTab=4}
+ if(n===217)g.tutorialTab=1
+ if(n===223)g.tutorialTab=4
+ if(prev===231){g.seen.book=true;g.lastTab=g.tutorialTab??4;delete g.tutorialTab}
  if([249,251,253].includes(prev))g.seen.key=true;
  if([261,271,365,327,335,349,351].includes(prev))g.seen[prev]=true;
  if(prev===379)g.seen[377]=true;if(prev===365)g.seen.sofa=true;
@@ -223,7 +228,7 @@ function render(showFiled=false){
   n===211?'':action?jump(landingPreview?'미리보기 마치기':d.label,d.to,'story-action'):'';
  const advance=action?'onclick="if(skip)skip()"':d.choices?'':'onclick="go('+d.to+')"';
  const tutorial=[211,217,223,227,231].includes(n)
- body=(tutorial?'<section class="tutorial">'+bookPage(n===211?-1:n===217?1:4,true)+'</section>':extra?shell(extra):'')+'<section class=bottom>'+controls+
+ body=(tutorial?'<section class="tutorial">'+bookPage(n===211?-1:(g.tutorialTab??(n===217?1:4)),true,n===217)+'</section>':extra?shell(extra):'')+'<section class=bottom>'+controls+
   '<div class="box '+(d.choices||action?'':'talk')+'" '+advance+'>'+
   (who?'<span class=name>'+who+'</span>':'')+'<div id=words style="white-space:pre-line"></div>'+
   lineNav(n,d.choices||action)+'</div></section>'
@@ -340,7 +345,13 @@ function detail(n){
  return id===undefined?'':'<div class="detail '+(id===8?'key':'')+'">'+sprite(id)+'</div>'
 }
 
-function bookPage(i,tutorial=false){
+function tutorialPage(i){
+ if(i===4&&g.at===217){go(223);return}
+ g.tutorialTab=i
+ store()
+ app.querySelector('.tutorial').innerHTML=bookPage(i,true)
+}
+function bookPage(i,tutorial=false,opening=false){
  const names=['증거','인물','진술','장소','메모','즐겨찾기']
  const cover='<button id="cover" onclick="go(217)"><i></i><i></i><b>H</b><small>HALE</small><strong>DETECTIVE AGENCY</strong><span>수첩을 펼친다</span></button>'
  if(i===-1)return '<div id="book">'+cover+'</div>'
@@ -348,16 +359,16 @@ function bookPage(i,tutorial=false){
  [0,s.key,'2A 열쇠','흰 머그잔에 들어 있던 사무소 열쇠.'],[0,s.photo,'가족사진 · 1988년 여름','이 사진을 찍은 사람을 찾아 주세요.'],[1,true,'이안 헤일','헤일 탐정 사무소의 사설탐정.'],[1,s.client,'에밀리 터너','의뢰인. 사진 가운데 서 있는 아이.'],[2,s.client,'이안 헤일','의뢰인이 부모님의 유품을 정리하다 사진을 발견했다.'],[3,true,'헤일 탐정 사무소','런던 · 제본소 위층 2A'],...[0,1,2].map(j=>[0,s['f'+j],['부모님의 얼굴','아이의 얼굴','맞잡은 손'][j],lines[490+j].split('　')[1]])]
 
  const tabs=names.map((name,j)=>{
-  const action=tutorial?(j===4&&g.at===217?'onclick="go(223)"':'disabled'):'onclick="notebook('+j+')"'
+  const action='onclick="'+(tutorial?'tutorialPage':'notebook')+'('+j+')"'
   return '<button '+action+' class="'+(j===1&&ianNew()?'ian-dot':'')+'" aria-label="'+name+'" aria-pressed="'+(j===i)+'">'+(j===5?'★':name)+'</button>'
  }).join('')
  const cards=items.map(([cat,ok,h,t],j)=>{
   if(!ok||!(cat===i||i===5&&g.fav[j]))return ''
-  const star=tutorial?'':'<button aria-label="'+h+' 즐겨찾기" aria-pressed="'+!!g.fav[j]+'" onclick="favorite('+j+')">'+(g.fav[j]?'★':'☆')+'</button>'
+  const star='<button aria-label="'+h+' 즐겨찾기" aria-pressed="'+!!g.fav[j]+'" onclick="favorite('+j+','+tutorial+')" >'+(g.fav[j]?'★':'☆')+'</button>'
   return '<article><h2>'+h+star+'</h2>'+t+(j===2?'<div>'+ianEntry()+'</div>':'')+(j===1?'<img alt="가족사진" style="width:100%" src="assets/images/photo.webp">':'')+'</article>'
  }).join('')
  const memo='<textarea aria-label="개인 메모" maxlength="2500" placeholder="기록하고 싶은 내용을 남겨 보세요." oninput="editMemo(this.value)">'+esc(g.note)+'</textarea>'
- return '<div id="book"><div class="tabs" role="group" aria-label="수첩 색인">'+tabs+'</div><div id="sheet"><small>HALE · NOTES</small><h1>'+names[i]+'</h1><div id="entries">'+(i===4?memo:cards||'아직 기록이 없습니다.')+'</div>'+(i===4?'<div id="memo-status" role="status">'+(canSave?'':'저장할 수 없습니다.')+'</div>':'')+'<div id="page">— 0'+(i+1)+' —</div></div>'+(tutorial&&g.at===217?cover.replace('onclick="go(217)"','class="opening" inert onanimationend="this.remove()"'):'')+'</div>'
+ return '<div id="book"><div class="tabs" role="group" aria-label="수첩 색인">'+tabs+'</div><div id="sheet"><small>HALE · NOTES</small><h1>'+names[i]+'</h1><div id="entries">'+(i===4?memo:cards||'아직 기록이 없습니다.')+'</div>'+(i===4?'<div id="memo-status" role="status">'+(canSave?'':'저장할 수 없습니다.')+'</div>':'')+'<div id="page">— 0'+(i+1)+' —</div></div>'+(opening?cover.replace('onclick="go(217)"','class="opening" inert onanimationend="this.remove()"'):'')+'</div>'
 }
 function view(front,hot=false){
 let h=hot?[[0,30,13,22],[0,72,27,22],[1,50,56,22],[2,38,84,17],[2,63,84,17]].map(([i,x,y,w])=>'<button aria-label="'+['부모님의 얼굴','아이의 얼굴','맞잡은 손'][i]+'" class=spot style="left:'+(x-w/2)+'%;top:'+(y-w*.75)+'%;width:'+w+'%;height:'+w*1.5+'%" onclick="find('+i+')"></button>').join(''):''
@@ -405,7 +416,11 @@ function notebook(i=g.lastTab??0){
  tab=i;g.lastTab=i;store()
  popup('가죽 수첩',bookPage(i))
 }
-function favorite(j){g.fav[j]=!g.fav[j];store();notebook(tab)}
+function favorite(j,tutorial=false){
+ g.fav[j]=!g.fav[j]
+ if(tutorial)tutorialPage(g.tutorialTab??(g.at===217?1:4))
+ else notebook(tab)
+}
 function restart(){popup('새 이야기','<p>이전 진행 기록과 개인 메모가 지워집니다. 처음부터 시작할까요?</p><nav>'+btn('취소','modal.close()')+btn('처음부터','start()')+'</nav>')}
 let reading=14;
 function setReading(value){
