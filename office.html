@@ -75,5 +75,5 @@ src.onload=()=>{
 }
 src.onerror=()=>app.textContent='소품을 불러오지 못했습니다. 새로고침해 주세요.'
 src.src='assets/images/props.webp'
-function art(i){return '<i aria-hidden="true" class="item" style="--x:'+i%3*50+'%;--y:'+Math.floor(i/3)*50+'%"></i>'}
+function art(i){if(i===7)return '<i aria-hidden="true" class="item" style="background:url(assets/images/fireplace.webp) center/contain no-repeat"></i>';return '<i aria-hidden="true" class="item" style="--x:'+i%3*50+'%;--y:'+Math.floor(i/3)*50+'%"></i>'}
 </script></html>
